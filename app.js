@@ -33,7 +33,7 @@ createApp({
     template: `
     
     <div v-if="!isLoggedIn" class="fixed inset-0 z-[9999] login-backdrop flex items-center justify-center p-4">
-        <div class="bg-white/80 backdrop-blur-xl w-full max-w-sm p-8 rounded-[2rem] shadow-2xl border border-white/50 animate-slide-up">
+        <div class="stock-ui-login-panel bg-white/80 backdrop-blur-xl w-full max-w-sm p-8 rounded-[2rem] shadow-2xl border border-white/50 animate-slide-up">
             <div class="text-center mb-8">
                 <div class="w-20 h-20 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl mx-auto flex items-center justify-center text-white text-3xl shadow-lg shadow-blue-500/30 mb-4">
                     <i class="fa-solid fa-chart-simple"></i>
@@ -161,12 +161,12 @@ createApp({
             </div>
         </div>
 
-        <div v-if="showMobileMoreTools" class="fixed inset-0 z-[95] md:hidden bg-slate-900/45 backdrop-blur-sm flex items-end" @click.self="showMobileMoreTools=false">
-            <div class="w-full bg-white rounded-t-[2rem] shadow-2xl p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] animate-slide-up">
+        <div v-stock-modal="'更多工具'" v-if="showMobileMoreTools" class="stock-ui-modal stock-ui-sheet fixed inset-0 z-[95] md:hidden bg-slate-900/45 backdrop-blur-sm flex items-end" @click.self="showMobileMoreTools=false">
+            <div class="stock-ui-panel w-full bg-white rounded-t-[2rem] shadow-2xl p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] animate-slide-up">
                 <div class="w-12 h-1.5 rounded-full bg-slate-200 mx-auto mb-4"></div>
                 <div class="flex items-center justify-between mb-4">
                     <div><div class="text-lg font-black text-slate-800">{{activeArea==='portfolio'?'投資管理工具':'市場研究工具'}}</div><div class="text-xs font-bold text-slate-400 mt-1">工具可自訂排列；備份、安全與費率請至「設定」</div></div>
-                    <button @click="showMobileMoreTools=false" class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                    <button data-ui-dismiss="true" @click="showMobileMoreTools=false" class="stock-ui-close w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div class="flex justify-end mb-3"><button type="button" @click="showMobileMoreTools=false; openToolOrderModal(activeArea)" class="tool-sort-link"><i class="fa-solid fa-arrow-down-up-across-line mr-1"></i>自訂排列順序</button></div>
                 <div class="grid grid-cols-2 gap-3">
@@ -179,9 +179,9 @@ createApp({
             </div>
         </div>
 
-        <div v-if="showToolOrderModal" class="tool-order-overlay" @click.self="showToolOrderModal=false">
-            <section class="tool-order-panel" role="dialog" aria-modal="true" aria-label="自訂獨立工具順序">
-                <div class="tool-order-heading"><div><h2><i class="fa-solid fa-grip-vertical mr-2 text-indigo-500"></i>自訂工具排列</h2><p>依功能區域個別排序，電腦拖曳、手機點上下箭頭。</p></div><button class="tool-order-close" @click="showToolOrderModal=false" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+        <div v-stock-modal="'自訂工具順序'" v-if="showToolOrderModal" class="stock-ui-modal stock-ui-sheet tool-order-overlay" @click.self="showToolOrderModal=false">
+            <section class="stock-ui-panel tool-order-panel" role="dialog" aria-modal="true" aria-label="自訂獨立工具順序">
+                <div class="tool-order-heading"><div><h2><i class="fa-solid fa-grip-vertical mr-2 text-indigo-500"></i>自訂工具排列</h2><p>依功能區域個別排序，電腦拖曳、手機點上下箭頭。</p></div><button data-ui-dismiss="true" class="stock-ui-close tool-order-close" @click="showToolOrderModal=false" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
                 <div class="tool-order-sections" role="group" aria-label="選擇要排列的區域">
                     <button type="button" v-for="item in [{id:'portfolio',name:'投資管理'},{id:'research',name:'市場研究'},{id:'system',name:'系統設定'}]" :key="item.id" @click="toolOrderArea=item.id; toolDragId=null" :class="{'is-active':toolOrderArea===item.id}">{{item.name}}</button>
                 </div>
@@ -191,14 +191,14 @@ createApp({
                         <div class="tool-order-controls"><button type="button" @click="moveIndependentTool(tool.id,-1)" :disabled="index===0" :aria-label="'上移'+tool.label"><i class="fa-solid fa-chevron-up"></i></button><button type="button" @click="moveIndependentTool(tool.id,1)" :disabled="index===orderedEditableTools.length-1" :aria-label="'下移'+tool.label"><i class="fa-solid fa-chevron-down"></i></button></div>
                     </div>
                 </div>
-                <div class="tool-order-footer"><button class="tool-order-reset" @click="resetIndependentTools">此區恢復預設</button><button class="tool-order-done" @click="showToolOrderModal=false"><i class="fa-solid fa-check mr-2"></i>完成</button></div>
+                <div class="tool-order-footer"><button class="tool-order-reset" @click="resetIndependentTools">此區恢復預設</button><button data-ui-dismiss="true" class="tool-order-done" @click="showToolOrderModal=false"><i class="fa-solid fa-check mr-2"></i>完成</button></div>
                 <p class="tool-order-note"><i class="fa-solid fa-circle-info mr-1"></i>順序僅保存在目前瀏覽器，不影響投資帳務。各區域可分別排序。</p>
             </section>
         </div>
 
-        <div v-if="showSystemTools" class="workspace-system-overlay" @click.self="showSystemTools=false">
-            <section class="workspace-system-panel" role="dialog" aria-modal="true" aria-label="系統設定">
-                <div class="workspace-system-title"><div><div class="workspace-system-eyebrow">SMART TRACKER · SETTINGS</div><h2><i class="fa-solid fa-gear mr-2 text-slate-500"></i>系統設定</h2><p>帳本、備份、安全與操作偏好集中管理</p></div><button type="button" class="workspace-system-close" aria-label="關閉系統設定" @click="showSystemTools=false"><i class="fa-solid fa-xmark"></i></button></div>
+        <div v-stock-modal="'系統設定'" v-if="showSystemTools" class="stock-ui-modal stock-ui-sheet workspace-system-overlay" @click.self="showSystemTools=false">
+            <section class="stock-ui-panel workspace-system-panel" role="dialog" aria-modal="true" aria-label="系統設定">
+                <div class="workspace-system-title"><div><div class="workspace-system-eyebrow">SMART TRACKER · SETTINGS</div><h2><i class="fa-solid fa-gear mr-2 text-slate-500"></i>系統設定</h2><p>帳本、備份、安全與操作偏好集中管理</p></div><button data-ui-dismiss="true" type="button" class="stock-ui-close workspace-system-close" aria-label="關閉系統設定" @click="showSystemTools=false"><i class="fa-solid fa-xmark"></i></button></div>
                 <button type="button" class="workspace-system-portfolio" @click="showSystemTools=false;openPortfolioModal()"><span><i class="fa-solid fa-book-open mr-2"></i>投資帳本管理</span><span class="workspace-system-portfolio-name">{{currentPortfolio.name}} <i class="fa-solid fa-chevron-right ml-1"></i></span></button>
                 <div class="workspace-system-grid">
                     <button v-for="tool in orderedSystemTools" :key="tool.id" type="button" class="workspace-card workspace-card--compact" @click="showSystemTools=false;launchIndependentTool(tool.id)"><span class="workspace-card-icon" :style="{background:tool.bg,color:tool.color}"><i :class="tool.icon"></i></span><span class="workspace-card-copy"><strong>{{tool.label}}</strong><small>{{tool.desc}}</small></span><i class="fa-solid fa-arrow-up-right-from-square workspace-card-arrow"></i></button>
@@ -516,9 +516,9 @@ createApp({
                 </div>
             </div>
 
-            <div v-if="showGlobalIndices" class="app-modal-overlay fixed inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 md:p-6" @click.self="showGlobalIndices = false">
-                <div class="app-modal-panel relative w-full max-w-6xl overflow-y-auto modal-scroll rounded-[2rem] bg-white border border-slate-200 shadow-[0_28px_90px_-35px_rgba(15,23,42,0.75)] p-4 md:p-6 animate-modal-pop">
-                    <button @click="showGlobalIndices = false" aria-label="關閉全球指數" title="關閉" class="absolute right-4 top-4 z-10 w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 hover:text-slate-900 active:scale-95 transition-all shadow-sm flex items-center justify-center">
+            <div v-stock-modal="'全球指數'" v-if="showGlobalIndices" class="stock-ui-modal stock-ui-sheet app-modal-overlay fixed inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 md:p-6" @click.self="showGlobalIndices = false">
+                <div class="stock-ui-panel app-modal-panel relative w-full max-w-6xl overflow-y-auto modal-scroll rounded-[2rem] bg-white border border-slate-200 shadow-[0_28px_90px_-35px_rgba(15,23,42,0.75)] p-4 md:p-6 animate-modal-pop">
+                    <button data-ui-dismiss="true" @click="showGlobalIndices = false" aria-label="關閉全球指數" title="關閉" class="stock-ui-close absolute right-4 top-4 z-10 w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 hover:text-slate-900 active:scale-95 transition-all shadow-sm flex items-center justify-center">
                         <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                     <div class="pr-14 md:pr-16 mb-6">
@@ -554,7 +554,7 @@ createApp({
                         </div>
                     </div>
                     <div class="app-modal-close-bottom global-index-close-wrap -mx-4 md:-mx-6 mt-6 px-4 md:px-6 pt-4 pb-1 border-t border-slate-100">
-                        <button @click="showGlobalIndices = false" class="global-index-close-btn" style="background:#0f172a !important;color:#ffffff !important;">
+                        <button data-ui-dismiss="true" @click="showGlobalIndices = false" class="global-index-close-btn" style="background:#0f172a !important;color:#ffffff !important;">
                             <i class="fa-solid fa-chevron-down" style="color:#ffffff !important;"></i>
                             <span style="color:#ffffff !important;">關閉全球指數（夜）</span>
                         </button>
@@ -565,14 +565,14 @@ createApp({
             <button v-if="activeArea==='portfolio' && !showGlobalIndices && !showInventoryMarketPanel" @click="showAddModal = true" class="md:hidden fixed bottom-24 right-5 w-16 h-16 bg-blue-600 text-white rounded-full shadow-2xl shadow-blue-500/40 z-50 flex items-center justify-center text-3xl active:scale-90 transition-transform"><i class="fa-solid fa-plus"></i></button>
 
             <!-- Mobile Add Transaction Modal -->
-            <div v-if="showAddModal" @click.self="showAddModal = false" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[95] md:hidden flex items-end justify-center">
-                <div class="bg-white w-full rounded-t-[2rem] shadow-2xl flex flex-col overflow-hidden max-h-[92vh] border-t border-slate-200 pb-[calc(env(safe-area-inset-bottom)+16px)] animate-slide-up">
+            <div v-stock-modal="'新增交易'" v-if="showAddModal" @click.self="showAddModal = false" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[95] md:hidden flex items-end justify-center">
+                <div class="stock-ui-panel bg-white w-full rounded-t-[2rem] shadow-2xl flex flex-col overflow-hidden max-h-[92vh] border-t border-slate-200 pb-[calc(env(safe-area-inset-bottom)+16px)] animate-slide-up">
                     <div class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-100 px-4 py-3 flex items-center justify-between">
                         <div class="font-black text-slate-800 text-base flex items-center gap-2">
                             <i class="fa-solid fa-pen-to-square text-blue-600"></i>
                             新增交易
                         </div>
-                        <button @click="showAddModal = false" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center active:bg-slate-200 transition-colors" title="關閉">
+                        <button data-ui-dismiss="true" @click="showAddModal = false" class="stock-ui-close w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center active:bg-slate-200 transition-colors" title="關閉">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -600,7 +600,7 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">交易日期</label>
                         <div class="relative flex items-center">
-                            <input type="date" v-model="newTx.date" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm cursor-pointer">
+                            <span class="stock-picker-host"><input v-stock-picker="'交易日期'" type="date" v-model="newTx.date" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm cursor-pointer"></span>
                             <i class="fa-regular fa-calendar-days absolute left-4 text-slate-400 text-lg pointer-events-none"></i>
                         </div>
                     </div>
@@ -608,10 +608,10 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">交易方向</label>
                         <div class="relative flex items-center">
-                            <select v-model="newTx.type" class="w-full h-[50px] pl-11 pr-10 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
+                            <span class="stock-picker-host"><select v-stock-picker="'交易方向'" v-model="newTx.type" class="w-full h-[50px] pl-11 pr-10 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
                                 <option value="buy">🟥 買入 / 回補</option>
                                 <option value="sell">🟩 賣出 / 融券(做空)</option>
-                            </select>
+                            </select></span>
                             <i class="fa-solid fa-right-left absolute left-4 text-slate-400 text-lg pointer-events-none"></i>
                             <i class="fa-solid fa-chevron-down absolute right-4 text-slate-300 text-xs pointer-events-none"></i>
                         </div>
@@ -620,11 +620,11 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">交易身分</label>
                         <div class="relative flex items-center">
-                            <select v-model="newTx.mode" class="w-full h-[50px] pl-11 pr-10 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
+                            <span class="stock-picker-host"><select v-stock-picker="'交易身分'" v-model="newTx.mode" class="w-full h-[50px] pl-11 pr-10 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
                                 <option value="cash">💵 現股</option>
                                 <option value="margin">🏦 融資</option>
                                 <option value="short">📉 融券</option>
-                            </select>
+                            </select></span>
                             <i class="fa-solid fa-layer-group absolute left-4 text-slate-400 text-lg pointer-events-none"></i>
                             <i class="fa-solid fa-chevron-down absolute right-4 text-slate-300 text-xs pointer-events-none"></i>
                         </div>
@@ -651,9 +651,9 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">策略分類</label>
                         <div class="relative flex items-center">
-                            <select v-model="newTx.category" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
+                            <span class="stock-picker-host"><select v-stock-picker="'投資分類'" v-model="newTx.category" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
                                 <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.label || cat.name }}</option>
-                            </select>
+                            </select></span>
                             <i class="fa-solid fa-tag absolute left-4 text-slate-400 text-lg pointer-events-none"></i>
                             <i class="fa-solid fa-chevron-down absolute right-4 text-slate-300 text-xs pointer-events-none"></i>
                         </div>
@@ -666,7 +666,7 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">成交價格</label>
                         <div class="relative flex items-center">
-                            <input type="number" step="0.01" v-model.number="newTx.price" placeholder="0.00" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm placeholder:text-slate-300">
+                            <input type="number" inputmode="decimal" step="0.01" v-model.number="newTx.price" placeholder="0.00" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm placeholder:text-slate-300">
                             <i class="fa-solid fa-dollar-sign absolute left-4 text-slate-400 text-base pointer-events-none"></i>
                         </div>
                     </div>
@@ -674,7 +674,7 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">成交股數</label>
                         <div class="relative flex items-center">
-                            <input type="number" v-model.number="newTx.qty" placeholder="1000" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm placeholder:text-slate-300">
+                            <input type="number" inputmode="numeric" v-model.number="newTx.qty" placeholder="1000" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm placeholder:text-slate-300">
                             <i class="fa-solid fa-cubes absolute left-4 text-slate-400 text-base pointer-events-none"></i>
                         </div>
                     </div>
@@ -686,7 +686,7 @@ createApp({
                             {{ newTx.type === 'buy' ? '確認新增買入 / 回補' : '確認新增賣出 / 做空' }}
                         </button>
                         <div v-if="newTx.type === 'sell'" class="mt-2 text-[11px] text-slate-400 font-bold leading-relaxed">提示：若賣出股數大於可用庫存，請改選「融券」或勾選「當沖」並在同日新增回補（先賣後買）。</div>
-                        <button type="button" @click="showAddModal = false"
+                        <button data-ui-dismiss="true" type="button" @click="showAddModal = false"
                             class="mt-3 w-full h-[46px] rounded-xl font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition">
                             取消 / 關閉
                         </button>
@@ -715,7 +715,7 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">交易日期</label>
                         <div class="relative flex items-center">
-                            <input type="date" v-model="newTx.date" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm cursor-pointer">
+                            <span class="stock-picker-host"><input v-stock-picker="'交易日期'" type="date" v-model="newTx.date" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm cursor-pointer"></span>
                             <i class="fa-regular fa-calendar-days absolute left-4 text-slate-400 text-lg pointer-events-none"></i>
                         </div>
                     </div>
@@ -723,10 +723,10 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">交易方向</label>
                         <div class="relative flex items-center">
-                            <select v-model="newTx.type" class="w-full h-[50px] pl-11 pr-10 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
+                            <span class="stock-picker-host"><select v-stock-picker="'交易方向'" v-model="newTx.type" class="w-full h-[50px] pl-11 pr-10 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
                                 <option value="buy">🟥 買入 / 回補</option>
                                 <option value="sell">🟩 賣出 / 融券(做空)</option>
-                            </select>
+                            </select></span>
                             <i class="fa-solid fa-right-left absolute left-4 text-slate-400 text-lg pointer-events-none"></i>
                             <i class="fa-solid fa-chevron-down absolute right-4 text-slate-300 text-xs pointer-events-none"></i>
                         </div>
@@ -735,11 +735,11 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">交易身分</label>
                         <div class="relative flex items-center">
-                            <select v-model="newTx.mode" class="w-full h-[50px] pl-11 pr-10 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
+                            <span class="stock-picker-host"><select v-stock-picker="'交易身分'" v-model="newTx.mode" class="w-full h-[50px] pl-11 pr-10 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
                                 <option value="cash">💵 現股</option>
                                 <option value="margin">🏦 融資</option>
                                 <option value="short">📉 融券</option>
-                            </select>
+                            </select></span>
                             <i class="fa-solid fa-layer-group absolute left-4 text-slate-400 text-lg pointer-events-none"></i>
                             <i class="fa-solid fa-chevron-down absolute right-4 text-slate-300 text-xs pointer-events-none"></i>
                         </div>
@@ -766,9 +766,9 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">策略分類</label>
                         <div class="relative flex items-center">
-                            <select v-model="newTx.category" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
+                            <span class="stock-picker-host"><select v-stock-picker="'投資分類'" v-model="newTx.category" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
                                 <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.label || cat.name }}</option>
-                            </select>
+                            </select></span>
                             <i class="fa-solid fa-tag absolute left-4 text-slate-400 text-lg pointer-events-none"></i>
                             <i class="fa-solid fa-chevron-down absolute right-4 text-slate-300 text-xs pointer-events-none"></i>
                         </div>
@@ -781,7 +781,7 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">成交價格</label>
                         <div class="relative flex items-center">
-                            <input type="number" step="0.01" v-model.number="newTx.price" placeholder="0.00" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm placeholder:text-slate-300">
+                            <input type="number" inputmode="decimal" step="0.01" v-model.number="newTx.price" placeholder="0.00" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm placeholder:text-slate-300">
                             <i class="fa-solid fa-dollar-sign absolute left-4 text-slate-400 text-base pointer-events-none"></i>
                         </div>
                     </div>
@@ -789,7 +789,7 @@ createApp({
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">成交股數</label>
                         <div class="relative flex items-center">
-                            <input type="number" v-model.number="newTx.qty" placeholder="1000" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm placeholder:text-slate-300">
+                            <input type="number" inputmode="numeric" v-model.number="newTx.qty" placeholder="1000" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm placeholder:text-slate-300">
                             <i class="fa-solid fa-cubes absolute left-4 text-slate-400 text-base pointer-events-none"></i>
                         </div>
                     </div>
@@ -805,9 +805,9 @@ createApp({
                 </div>
             </div>
 
-            <div v-if="showInventoryMarketPanel" class="app-modal-overlay fixed inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 md:p-6" @click.self="showInventoryMarketPanel = false">
-                <div class="app-modal-panel relative w-full max-w-7xl overflow-y-auto modal-scroll rounded-[2rem] bg-white border border-slate-200 shadow-[0_28px_90px_-35px_rgba(15,23,42,0.75)] p-4 md:p-6 animate-modal-pop">
-                    <button @click="showInventoryMarketPanel = false" aria-label="關閉市場觀察" title="關閉" class="absolute right-4 top-4 z-10 w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 hover:text-slate-900 active:scale-95 transition-all shadow-sm flex items-center justify-center">
+            <div v-stock-modal="'市場觀察'" v-if="showInventoryMarketPanel" class="stock-ui-modal stock-ui-sheet app-modal-overlay fixed inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 md:p-6" @click.self="showInventoryMarketPanel = false">
+                <div class="stock-ui-panel app-modal-panel relative w-full max-w-7xl overflow-y-auto modal-scroll rounded-[2rem] bg-white border border-slate-200 shadow-[0_28px_90px_-35px_rgba(15,23,42,0.75)] p-4 md:p-6 animate-modal-pop">
+                    <button data-ui-dismiss="true" @click="showInventoryMarketPanel = false" aria-label="關閉市場觀察" title="關閉" class="stock-ui-close absolute right-4 top-4 z-10 w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 hover:text-slate-900 active:scale-95 transition-all shadow-sm flex items-center justify-center">
                         <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                 <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4 pr-12 md:pr-14">
@@ -932,11 +932,11 @@ createApp({
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 w-full">
                             <input v-model.trim="chipQueryCode" @keyup.enter="queryStockChipData" inputmode="numeric" placeholder="輸入股票代號，例如 2330" class="h-11 px-4 rounded-xl bg-white border border-emerald-200 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-emerald-100 focus:border-emerald-400 w-full min-w-0">
-                            <select v-model.number="chipQueryDays" class="h-11 px-3 rounded-xl bg-white border border-emerald-200 text-sm font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-emerald-100 w-full min-w-0">
+                            <span class="stock-picker-host"><select v-stock-picker="'查詢天數'" v-model.number="chipQueryDays" class="h-11 px-3 rounded-xl bg-white border border-emerald-200 text-sm font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-emerald-100 w-full min-w-0">
                                 <option :value="10">近 10 筆</option>
                                 <option :value="20">近 20 筆</option>
                                 <option :value="60">近 60 筆</option>
-                            </select>
+                            </select></span>
                             <button @click="queryStockChipData" :disabled="chipBatchLoading || chipLoading || stockRiskLoading" class="h-11 px-4 rounded-xl font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 w-full min-w-0">
                                 <i class="fa-solid shrink-0" :class="(chipLoading || stockRiskLoading) ? 'fa-spinner fa-spin' : 'fa-magnifying-glass'"></i>
                                 <span class="truncate">{{ (chipLoading || stockRiskLoading) ? '查詢中…' : '查詢個股籌碼 / 注意' }}</span>
@@ -1167,7 +1167,7 @@ createApp({
                     </div>
                 </div>
                     <div class="app-modal-close-bottom -mx-4 md:-mx-6 mt-6 px-4 md:px-6 pt-4 pb-1 border-t border-slate-100">
-                        <button @click="showInventoryMarketPanel = false" class="w-full h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black shadow-lg active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                        <button data-ui-dismiss="true" @click="showInventoryMarketPanel = false" class="w-full h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black shadow-lg active:scale-[0.99] transition-all flex items-center justify-center gap-2">
                             <i class="fa-solid fa-xmark"></i>
                             關閉市場觀察
                         </button>
@@ -1355,16 +1355,16 @@ createApp({
                             <button v-for="mode in ['thisMonth','lastMonth','today','yesterday','week','month','all']" @click="setDateFilter(mode)" class="filter-btn whitespace-nowrap px-6 py-3 text-sm" :class="{ active: dateFilterMode === mode}">{{ {'thisMonth':'當月','lastMonth':'上個月','today':'今日','yesterday':'昨日','week':'近一週','month':'近一月','all':'全部'}[mode] }}</button>
                         </div>
                         <div class="flex gap-3 w-full xl:w-auto">
-                            <div class="flex items-center gap-3 bg-white px-5 py-3 rounded-xl border-2 border-slate-200 shadow-sm flex-1"><i class="fa-regular fa-calendar text-slate-400"></i><input type="date" v-model="filterStart" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-32 cursor-pointer"><span class="text-slate-300 font-bold">➜</span><input type="date" v-model="filterEnd" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-32 cursor-pointer"></div>
+                            <div class="flex items-center gap-3 bg-white px-5 py-3 rounded-xl border-2 border-slate-200 shadow-sm flex-1"><i class="fa-regular fa-calendar text-slate-400"></i><span class="stock-picker-host"><input v-stock-picker="'開始日期'" type="date" v-model="filterStart" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-32 cursor-pointer"></span><span class="text-slate-300 font-bold">➜</span><span class="stock-picker-host"><input v-stock-picker="'結束日期'" type="date" v-model="filterEnd" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-32 cursor-pointer"></span></div>
                             <button @click="triggerClearHistory" class="btn bg-gradient-to-r from-rose-500 to-red-600 text-white !shadow-none !h-auto !px-6 !py-3 !text-sm !rounded-full whitespace-nowrap active:opacity-90"><i class="fa-solid fa-trash-can mr-2"></i> 清空</button>
                         </div>
                     </div>
                     <div class="md:hidden flex flex-col gap-4">
                         <div class="relative">
-                            <select v-model="dateFilterMode" @change="setDateFilter(dateFilterMode)" class="w-full h-12 pl-4 pr-10 bg-slate-100 border-2 border-slate-200 rounded-xl text-slate-700 font-bold appearance-none outline-none focus:border-blue-500 transition-colors"><option value="thisMonth">🈷️ 當月</option><option value="lastMonth">⏮️ 上個月</option><option value="today">📅 今日</option><option value="yesterday">⏮️ 昨日</option><option value="week">🗓️ 近一週</option><option value="month">🈷️ 近一月</option><option value="all">♾️ 全部</option></select>
+                            <span class="stock-picker-host"><select v-stock-picker="'日期區間'" v-model="dateFilterMode" @change="setDateFilter(dateFilterMode)" class="w-full h-12 pl-4 pr-10 bg-slate-100 border-2 border-slate-200 rounded-xl text-slate-700 font-bold appearance-none outline-none focus:border-blue-500 transition-colors"><option value="thisMonth">🈷️ 當月</option><option value="lastMonth">⏮️ 上個月</option><option value="today">📅 今日</option><option value="yesterday">⏮️ 昨日</option><option value="week">🗓️ 近一週</option><option value="month">🈷️ 近一月</option><option value="all">♾️ 全部</option></select></span>
                             <div class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"><i class="fa-solid fa-chevron-down"></i></div>
                         </div>
-                        <div class="flex gap-2 items-center bg-slate-50 p-2 rounded-xl border border-slate-200"><input type="date" v-model="filterStart" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-full text-center"><span class="text-slate-300 font-bold">➜</span><input type="date" v-model="filterEnd" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-full text-center"></div>
+                        <div class="flex gap-2 items-center bg-slate-50 p-2 rounded-xl border border-slate-200"><span class="stock-picker-host"><input v-stock-picker="'開始日期'" type="date" v-model="filterStart" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-full text-center"></span><span class="text-slate-300 font-bold">➜</span><span class="stock-picker-host"><input v-stock-picker="'結束日期'" type="date" v-model="filterEnd" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-full text-center"></span></div>
                         <button @click="triggerClearHistory" class="btn bg-gradient-to-r from-rose-500 to-red-600 text-white !shadow-none w-2/3 mx-auto !h-12 !text-sm !rounded-full active:scale-95 transition-transform"><i class="fa-solid fa-trash-can mr-2"></i> 清空所有紀錄</button>
                     </div>
                 </div>
@@ -1564,20 +1564,20 @@ createApp({
                             <button v-for="mode in ['today','yesterday','week','month','all']" @click="setDateFilter(mode)" class="filter-btn whitespace-nowrap px-6 py-3 text-sm" :class="{ active: dateFilterMode === mode}">{{ {'today':'今日','yesterday':'昨日','week':'近一週','month':'近一月','all':'全部'}[mode] }}</button>
                         </div>
                         <div class="flex gap-3 w-full xl:w-auto">
-                            <div class="flex items-center gap-3 bg-white px-5 py-3 rounded-xl border-2 border-slate-200 shadow-sm flex-1"><i class="fa-regular fa-calendar text-slate-400"></i><input type="date" v-model="filterStart" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-32 cursor-pointer"><span class="text-slate-300 font-bold">➜</span><input type="date" v-model="filterEnd" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-32 cursor-pointer"></div>
+                            <div class="flex items-center gap-3 bg-white px-5 py-3 rounded-xl border-2 border-slate-200 shadow-sm flex-1"><i class="fa-regular fa-calendar text-slate-400"></i><span class="stock-picker-host"><input v-stock-picker="'開始日期'" type="date" v-model="filterStart" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-32 cursor-pointer"></span><span class="text-slate-300 font-bold">➜</span><span class="stock-picker-host"><input v-stock-picker="'結束日期'" type="date" v-model="filterEnd" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-32 cursor-pointer"></span></div>
                         </div>
                     </div>
                     <div class="md:hidden flex flex-col gap-4">
                         <div class="relative">
-                            <select v-model="dateFilterMode" @change="setDateFilter(dateFilterMode)" class="w-full h-12 pl-4 pr-10 bg-slate-100 border-2 border-slate-200 rounded-xl text-slate-700 font-bold appearance-none outline-none focus:border-blue-500 transition-colors">
+                            <span class="stock-picker-host"><select v-stock-picker="'日期區間'" v-model="dateFilterMode" @change="setDateFilter(dateFilterMode)" class="w-full h-12 pl-4 pr-10 bg-slate-100 border-2 border-slate-200 rounded-xl text-slate-700 font-bold appearance-none outline-none focus:border-blue-500 transition-colors">
                                 <option value="today">📅 今日</option><option value="yesterday">⏮️ 昨日</option><option value="week">🗓️ 近一週</option><option value="month">🈷️ 近一月</option><option value="all">♾️ 全部</option>
-                            </select>
+                            </select></span>
                             <div class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"><i class="fa-solid fa-chevron-down"></i></div>
                         </div>
                         <div class="flex gap-2 items-center bg-slate-50 p-2 rounded-xl border border-slate-200">
-                            <input type="date" v-model="filterStart" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-full text-center">
+                            <span class="stock-picker-host"><input v-stock-picker="'開始日期'" type="date" v-model="filterStart" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-full text-center"></span>
                             <span class="text-slate-300 font-bold">➜</span>
-                            <input type="date" v-model="filterEnd" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-full text-center">
+                            <span class="stock-picker-host"><input v-stock-picker="'結束日期'" type="date" v-model="filterEnd" class="bg-transparent text-sm font-bold text-slate-600 outline-none w-full text-center"></span>
                         </div>
                     </div>
                 </div>
@@ -1634,8 +1634,8 @@ createApp({
 
         </div>
 
-        <div v-if="showRealizedDetail" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[90] flex items-end md:items-center justify-center p-0 md:p-6 transition-all duration-300">
-            <div class="bg-white w-full md:max-w-4xl h-[90vh] md:h-auto md:max-h-[85vh] rounded-t-[2rem] md:rounded-[2rem] shadow-2xl flex flex-col overflow-hidden animate-slide-up md:animate-none">
+        <div v-stock-modal="'已實現損益明細'" v-if="showRealizedDetail" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[90] flex items-end md:items-center justify-center p-0 md:p-6 transition-all duration-300">
+            <div class="stock-ui-panel bg-white w-full md:max-w-4xl h-[90vh] md:h-auto md:max-h-[85vh] rounded-t-[2rem] md:rounded-[2rem] shadow-2xl flex flex-col overflow-hidden animate-slide-up md:animate-none">
                 <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                     <div>
                         <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
@@ -1644,7 +1644,7 @@ createApp({
                         </h3>
                         <p class="text-xs text-slate-500 font-bold mt-1">顯示該股所有歷史買賣紀錄</p>
                     </div>
-                    <button @click="closeRealizedDetail" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    <button data-ui-dismiss="true" @click="closeRealizedDetail" class="stock-ui-close w-9 h-9 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
                 
                 <div class="flex-1 overflow-y-auto p-0 md:p-6 bg-slate-50">
@@ -1692,9 +1692,9 @@ createApp({
             <div @click="setManualStatus(20, false)" class="context-item"> 處置 (20分)</div>
         </div>
 
-        <div v-if="showSellModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-start sm:items-center z-50 p-4 sm:p-6 transition-all duration-300 overflow-y-auto">
-            <div class="bg-white rounded-[2rem] p-6 sm:p-8 w-full max-w-md shadow-2xl relative border-2 border-white max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] flex flex-col">
-                <button @click="showSellModal = false" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 w-9 h-9 flex items-center justify-center rounded-full hover:bg-slate-100 transition"><i class="fa-solid fa-times text-xl"></i></button>
+        <div v-stock-modal="'股票賣出'" v-if="showSellModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-start sm:items-center z-50 p-4 sm:p-6 transition-all duration-300 overflow-y-auto">
+            <div class="stock-ui-panel bg-white rounded-[2rem] p-6 sm:p-8 w-full max-w-md shadow-2xl relative border-2 border-white max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] flex flex-col">
+                <button data-ui-dismiss="true" @click="showSellModal = false" class="stock-ui-close absolute top-5 right-5 text-slate-400 hover:text-slate-600 w-9 h-9 flex items-center justify-center rounded-full hover:bg-slate-100 transition"><i class="fa-solid fa-times text-xl"></i></button>
                 <h3 class="text-2xl font-extrabold text-slate-800 mb-6 flex items-center"><i class="fa-solid fa-sack-dollar text-green-500 mr-3 text-3xl"></i> 股票賣出</h3>
                 <div class="flex-1 overflow-y-auto pr-1 -mr-1">
                 <div class="bg-slate-50 p-5 rounded-2xl mb-6 border border-slate-200 flex justify-between items-center shadow-inner">
@@ -1702,14 +1702,14 @@ createApp({
                     <div class="text-right"><div class="text-xs text-slate-400 font-bold uppercase mb-1">庫存股數</div><div class="font-black text-2xl text-slate-800">{{ formatCurrency(sellTx.maxQty) }}</div></div>
                 </div>
                 <div class="space-y-6">
-                    <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">交易日期</label><div class="relative flex items-center"><input type="date" v-model="sellTx.date" @change="refreshSellLots(true)" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm"><i class="fa-regular fa-calendar-days absolute left-4 text-slate-400 text-lg pointer-events-none"></i></div></div>
+                    <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">交易日期</label><div class="relative flex items-center"><span class="stock-picker-host"><input v-stock-picker="'交易日期'" type="date" v-model="sellTx.date" @change="refreshSellLots(true)" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm"></span><i class="fa-regular fa-calendar-days absolute left-4 text-slate-400 text-lg pointer-events-none"></i></div></div>
                     <div class="input-group">
                         <label class="text-xs font-bold text-slate-500 mb-2 ml-1">交易身分</label>
                         <div class="relative flex items-center">
-                            <select v-model="sellTx.mode" class="w-full h-[50px] pl-11 pr-10 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
+                            <span class="stock-picker-host"><select v-stock-picker="'交易身分'" v-model="sellTx.mode" class="w-full h-[50px] pl-11 pr-10 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm appearance-none cursor-pointer">
                                 <option value="cash">現股</option>
                                 <option value="margin">融資</option>
-                            </select>
+                            </select></span>
                             <i class="fa-solid fa-user-tag absolute left-4 text-slate-400 text-base pointer-events-none"></i>
                             <i class="fa-solid fa-chevron-down absolute right-4 text-slate-400 text-xs pointer-events-none"></i>
                         </div>
@@ -1719,7 +1719,7 @@ createApp({
   <div class="input-group">
     <label class="text-xs font-bold text-slate-500 mb-2 ml-1">賣出價格</label>
     <div class="relative flex items-center">
-      <input type="number" step="0.01" v-model.number="sellTx.price"
+      <input type="number" inputmode="decimal" step="0.01" v-model.number="sellTx.price"
         class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm text-green-600">
       <i class="fa-solid fa-dollar-sign absolute left-4 text-slate-400 text-base pointer-events-none"></i>
     </div>
@@ -1734,7 +1734,7 @@ createApp({
       </button>
     </div>
     <div class="relative flex items-center">
-      <input type="number" v-model.number="sellTx.qty" @change="sellTx.dayTradeEligible ? null : applySellLotStrategy(sellTx.lotStrategy === 'fifo' ? 'fifo' : 'lowest')"
+      <input type="number" inputmode="numeric" v-model.number="sellTx.qty" @change="sellTx.dayTradeEligible ? null : applySellLotStrategy(sellTx.lotStrategy === 'fifo' ? 'fifo' : 'lowest')"
         class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm"
         :max="sellTx.maxQty">
       <i class="fa-solid fa-cubes absolute left-4 text-slate-400 text-base pointer-events-none"></i>
@@ -1775,7 +1775,7 @@ createApp({
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <input type="number" min="0" :max="lot.remainingQty" v-model.number="lot.selectedQty" @input="sellTx.lotStrategy = 'manual'" class="flex-1 h-10 px-3 rounded-lg border border-slate-300 font-bold text-slate-700 outline-none focus:border-blue-500" placeholder="本次賣出股數">
+                                    <input type="number" inputmode="numeric" min="0" :max="lot.remainingQty" v-model.number="lot.selectedQty" @input="sellTx.lotStrategy = 'manual'" class="flex-1 h-10 px-3 rounded-lg border border-slate-300 font-bold text-slate-700 outline-none focus:border-blue-500" placeholder="本次賣出股數">
                                     <button type="button" @click="selectWholeSellLot(lot)" class="h-10 px-3 rounded-lg bg-blue-50 text-blue-600 text-xs font-black hover:bg-blue-100">股</button>
                                 </div>
                             </div>
@@ -1799,7 +1799,7 @@ createApp({
                 </div>
                 </div>
                 <div class="flex gap-4 mt-6 pt-4 border-t border-slate-100">
-                    <button @click="showSellModal = false" class="h-[52px] w-1/3 rounded-xl font-bold text-slate-500 bg-white border-2 border-slate-200 hover:bg-slate-50 hover:border-slate-400 transition-all duration-200 active:scale-95">取消</button>
+                    <button data-ui-dismiss="true" @click="showSellModal = false" class="h-[52px] w-1/3 rounded-xl font-bold text-slate-500 bg-white border-2 border-slate-200 hover:bg-slate-50 hover:border-slate-400 transition-all duration-200 active:scale-95">取消</button>
                     <button @click="confirmSell" class="h-[52px] w-2/3 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-400 to-teal-600 shadow-xl shadow-emerald-300 hover:shadow-2xl hover:shadow-emerald-400 hover:-translate-y-1 transition-all duration-300 active:scale-95 flex items-center justify-center">確認賣出 <i class="fa-solid fa-check ml-2"></i></button>
                 </div>
             </div>
@@ -1807,9 +1807,9 @@ createApp({
 
 
         <!-- Portfolio / Kids Books Modal -->
-        <div v-if="showPortfolioModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[110] p-4 transition-all duration-300">
-          <div class="bg-white rounded-[2rem] p-6 sm:p-8 w-full max-w-md shadow-2xl relative border-2 border-white max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] flex flex-col">
-            <button @click="showPortfolioModal = false" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <div v-stock-modal="'投資帳本管理'" v-if="showPortfolioModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[110] p-4 transition-all duration-300">
+          <div class="stock-ui-panel bg-white rounded-[2rem] p-6 sm:p-8 w-full max-w-md shadow-2xl relative border-2 border-white max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] flex flex-col">
+            <button data-ui-dismiss="true" @click="showPortfolioModal = false" class="stock-ui-close absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-lg"></i></button>
             <h3 class="text-2xl font-black text-slate-800 mb-2">投資帳本</h3>
             <p class="text-sm text-slate-500 font-medium mb-6">用多個帳本分開管理不同目的或成員的投資，不會混在一起。</p>
 
@@ -1843,41 +1843,41 @@ createApp({
           </div>
         </div>
 
-        <div v-if="showEditBuyModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-50 p-4 transition-all duration-300">
-          <div class="bg-white rounded-[2rem] p-6 sm:p-8 w-full max-w-md shadow-2xl relative border-2 border-white max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] flex flex-col">
-            <button @click="closeEditBuyModal" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <div v-stock-modal="'編輯買進紀錄'" v-if="showEditBuyModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-50 p-4 transition-all duration-300">
+          <div class="stock-ui-panel bg-white rounded-[2rem] p-6 sm:p-8 w-full max-w-md shadow-2xl relative border-2 border-white max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] flex flex-col">
+            <button data-ui-dismiss="true" @click="closeEditBuyModal" class="stock-ui-close absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-lg"></i></button>
             <h3 class="text-2xl font-black text-slate-800 mb-2">編輯買入紀錄</h3>
             <p class="text-sm text-slate-500 font-medium mb-6">可修正日期、價格、股數與分類。儲存後系統會重新計算費用與持倉成本。</p>
             <div class="space-y-4">
-              <div><label class="block text-xs font-bold text-slate-500 mb-1">日期</label><input v-model="editBuyTx.date" type="date" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></div>
+              <div><label class="block text-xs font-bold text-slate-500 mb-1">日期</label><span class="stock-picker-host"><input v-stock-picker="'交易日期'" v-model="editBuyTx.date" type="date" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></span></div>
               <div class="grid grid-cols-2 gap-3">
-                <div><label class="block text-xs font-bold text-slate-500 mb-1">分類</label><select v-model="editBuyTx.category" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"><option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.label || cat.name }}</option></select></div>
+                <div><label class="block text-xs font-bold text-slate-500 mb-1">分類</label><span class="stock-picker-host"><select v-stock-picker="'投資分類'" v-model="editBuyTx.category" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"><option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.label || cat.name }}</option></select></span></div>
                 <div><label class="block text-xs font-bold text-slate-500 mb-1">股票代號</label><input v-model="editBuyTx.code" type="text" disabled class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-500"/></div>
               </div>
               <div><label class="block text-xs font-bold text-slate-500 mb-1">股票名稱</label><input v-model="editBuyTx.name" type="text" disabled class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-500"/></div>
               <div class="grid grid-cols-2 gap-3">
-                <div><label class="block text-xs font-bold text-slate-500 mb-1">買入價格</label><input v-model.number="editBuyTx.price" type="number" step="0.01" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></div>
-                <div><label class="block text-xs font-bold text-slate-500 mb-1">買入股數</label><input v-model.number="editBuyTx.qty" type="number" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></div>
+                <div><label class="block text-xs font-bold text-slate-500 mb-1">買入價格</label><input v-model.number="editBuyTx.price" type="number" inputmode="decimal" step="0.01" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></div>
+                <div><label class="block text-xs font-bold text-slate-500 mb-1">買入股數</label><input v-model.number="editBuyTx.qty" type="number" inputmode="numeric" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></div>
               </div>
               <div class="flex gap-3 pt-2">
-                <button @click="closeEditBuyModal" class="h-[54px] w-1/3 rounded-xl font-bold text-slate-500 bg-white border-2 border-slate-200 hover:bg-slate-50 hover:border-slate-400 transition-all duration-200 active:scale-95">取消</button>
+                <button data-ui-dismiss="true" @click="closeEditBuyModal" class="h-[54px] w-1/3 rounded-xl font-bold text-slate-500 bg-white border-2 border-slate-200 hover:bg-slate-50 hover:border-slate-400 transition-all duration-200 active:scale-95">取消</button>
                 <button @click="saveEditedBuy" class="h-[54px] w-2/3 rounded-xl font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-700 shadow-xl shadow-blue-300 hover:shadow-2xl hover:shadow-blue-400 hover:-translate-y-1 transition-all duration-300 active:scale-95 flex items-center justify-center">儲存修改 <i class="fa-solid fa-check ml-2"></i></button>
               </div>
             </div>
           </div>
         </div>
 
-        <div v-if="showEditTxModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-50 p-4 transition-all duration-300">
-            <div class="bg-white rounded-[2rem] p-6 sm:p-8 w-full max-w-md shadow-2xl relative border-2 border-white max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] flex flex-col">
-                <button @click="closeEditTxModal" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <div v-stock-modal="'編輯交易紀錄'" v-if="showEditTxModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-50 p-4 transition-all duration-300">
+            <div class="stock-ui-panel bg-white rounded-[2rem] p-6 sm:p-8 w-full max-w-md shadow-2xl relative border-2 border-white max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] flex flex-col">
+                <button data-ui-dismiss="true" @click="closeEditTxModal" class="stock-ui-close absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-lg"></i></button>
                 <h3 class="text-2xl font-black text-slate-800 mb-2">編輯交易紀錄</h3>
                 <p class="text-sm text-slate-500 font-medium mb-6">可修正日期、股名/代號、價格、股數與分類。儲存後系統會重新計算費用與賣出損益。</p>
                 <div class="space-y-4">
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1">日期</label><input v-model="editTx.date" type="date" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></div>
+                    <div><label class="block text-xs font-bold text-slate-500 mb-1">日期</label><span class="stock-picker-host"><input v-stock-picker="'交易日期'" v-model="editTx.date" type="date" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></span></div>
                     <div class="grid grid-cols-3 gap-3">
-                        <div><label class="block text-xs font-bold text-slate-500 mb-1">買賣</label><select v-model="editTx.type" disabled class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-500"><option value="buy">買入</option><option value="sell">賣出</option></select></div>
-                        <div><label class="block text-xs font-bold text-slate-500 mb-1">分類</label><select v-model="editTx.category" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"><option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.label || cat.name }}</option></select></div>
-                        <div><label class="block text-xs font-bold text-slate-500 mb-1">交易身分</label><select v-model="editTx.mode" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"><option value="cash">現股</option><option value="margin">融資</option><option value="short">融券</option></select></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">買賣</label><span class="stock-picker-host"><select v-stock-picker="'交易方向'" v-model="editTx.type" disabled class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-500"><option value="buy">買入</option><option value="sell">賣出</option></select></span></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">分類</label><span class="stock-picker-host"><select v-stock-picker="'投資分類'" v-model="editTx.category" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"><option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.label || cat.name }}</option></select></span></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">交易身分</label><span class="stock-picker-host"><select v-stock-picker="'交易身分'" v-model="editTx.mode" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"><option value="cash">現股</option><option value="margin">融資</option><option value="short">融券</option></select></span></div>
                     </div>
                     <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
                         <div class="flex items-center gap-3">
@@ -1893,12 +1893,12 @@ createApp({
                         </label>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
-                        <div><label class="block text-xs font-bold text-slate-500 mb-1">價格</label><input v-model.number="editTx.price" type="number" step="0.01" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></div>
-                        <div><label class="block text-xs font-bold text-slate-500 mb-1">股數</label><input v-model.number="editTx.qty" type="number" step="1" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">價格</label><input v-model.number="editTx.price" type="number" inputmode="decimal" step="0.01" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">股數</label><input v-model.number="editTx.qty" type="number" inputmode="numeric" step="1" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:ring-0 outline-none bg-white font-bold text-slate-700"/></div>
                     </div>
                 </div>
                 <div class="flex gap-3 mt-8">
-                    <button type="button" @click="closeEditTxModal" class="flex-1 px-5 py-3 rounded-xl font-black bg-white border-2 border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-400 transition">取消</button>
+                    <button data-ui-dismiss="true" type="button" @click="closeEditTxModal" class="flex-1 px-5 py-3 rounded-xl font-black bg-white border-2 border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-400 transition">取消</button>
                     <button type="button" @click="saveEditedTxFromHistory" class="flex-1 px-5 py-3 rounded-xl font-black bg-blue-600 text-white hover:bg-blue-700 shadow-lg hover:shadow-blue-400 transition">儲存修改</button>
                 </div>
             </div>
@@ -1917,7 +1917,7 @@ createApp({
                 <div class="card !p-4 md:!p-5">
                     <div class="flex flex-col md:flex-row md:items-center gap-3 justify-between">
                         <div><h3 class="text-lg font-black text-slate-800 flex items-center gap-2"><i class="fa-solid fa-layer-group text-indigo-500"></i>所有個股</h3><p class="text-xs font-bold text-slate-400 mt-1">不論目前是否持有，都可以直接進入同一套「個股完整損益中心」。</p></div>
-                        <div class="relative w-full md:w-80"><i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i><input v-model.trim="allStocksSearch" type="search" placeholder="搜尋股票代號或名稱" class="w-full h-12 pl-11 pr-4 rounded-xl border-2 border-slate-200 bg-white font-bold text-slate-700 outline-none focus:border-blue-400"></div>
+                        <div class="relative w-full md:w-80"><i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i><input v-model.trim="allStocksSearch" type="search" placeholder="搜尋股票代號或名稱" class="w-full h-12 pl-11 pr-12 rounded-xl border-2 border-slate-200 bg-white font-bold text-slate-700 outline-none focus:border-blue-400"><button v-if="allStocksSearch" type="button" class="stock-search-clear" @click="allStocksSearch = ''" aria-label="清除搜尋">×</button></div>
                     </div>
                 </div>
 
@@ -2003,20 +2003,20 @@ createApp({
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div class="input-group">
                             <label class="text-xs font-bold text-slate-500 mb-2 ml-1">日期</label>
-                            <input type="date" v-model="cashEntryForm.date" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50/50 transition-all shadow-sm">
+                            <span class="stock-picker-host"><input v-stock-picker="'資金日期'" type="date" v-model="cashEntryForm.date" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50/50 transition-all shadow-sm"></span>
                         </div>
                         <div class="input-group">
                             <label class="text-xs font-bold text-slate-500 mb-2 ml-1">類型</label>
-                            <select v-model="cashEntryForm.type" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold outline-none focus:border-emerald-500">
+                            <span class="stock-picker-host"><select v-stock-picker="'資金類型'" v-model="cashEntryForm.type" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold outline-none focus:border-emerald-500">
                                 <option value="initial">期初資金</option>
                                 <option value="deposit">入金</option>
                                 <option value="withdraw">出金</option>
-                            </select>
+                            </select></span>
                         </div>
                         <div class="input-group">
                             <label class="text-xs font-bold text-slate-500 mb-2 ml-1">金額</label>
                             <div class="relative flex items-center">
-                                <input type="number" v-model.number="cashEntryForm.amount" placeholder="0" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50/50 transition-all shadow-sm placeholder:text-slate-300">
+                                <input type="number" inputmode="numeric" v-model.number="cashEntryForm.amount" placeholder="0" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50/50 transition-all shadow-sm placeholder:text-slate-300">
                                 <i class="fa-solid fa-dollar-sign absolute left-4 text-slate-400 text-base pointer-events-none"></i>
                             </div>
                         </div>
@@ -2042,10 +2042,10 @@ createApp({
                         <div class="text-xs font-black px-3 py-1.5 rounded-full" :class="availableRealizedProfit >= 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'">可用獲利 {{ availableRealizedProfit > 0 ? '+' : '' }}{{ formatCurrency(availableRealizedProfit) }}</div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
-                        <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">日期</label><input type="date" v-model="profitAdjustmentForm.date" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-50/50 transition-all shadow-sm"></div>
-                        <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">類型</label><select v-model="profitAdjustmentForm.type" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold outline-none focus:border-amber-500"><option value="withdraw">提領獲利</option><option value="restore">補回獲利</option></select></div>
-                        <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">用途分類</label><select v-model="profitAdjustmentForm.category" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold outline-none focus:border-amber-500"><option value="living">生活費</option><option value="travel">旅遊</option><option value="tax">稅金</option><option value="reinvest">再投入其他資產</option><option value="other">其他</option></select></div>
-                        <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">金額</label><div class="relative flex items-center"><input type="number" v-model.number="profitAdjustmentForm.amount" placeholder="0" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-50/50 transition-all shadow-sm placeholder:text-slate-300"><i class="fa-solid fa-dollar-sign absolute left-4 text-slate-400 text-base pointer-events-none"></i></div></div>
+                        <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">日期</label><span class="stock-picker-host"><input v-stock-picker="'調整日期'" type="date" v-model="profitAdjustmentForm.date" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-50/50 transition-all shadow-sm"></span></div>
+                        <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">類型</label><span class="stock-picker-host"><select v-stock-picker="'調整類型'" v-model="profitAdjustmentForm.type" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold outline-none focus:border-amber-500"><option value="withdraw">提領獲利</option><option value="restore">補回獲利</option></select></span></div>
+                        <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">用途分類</label><span class="stock-picker-host"><select v-stock-picker="'獲利用途'" v-model="profitAdjustmentForm.category" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold outline-none focus:border-amber-500"><option value="living">生活費</option><option value="travel">旅遊</option><option value="tax">稅金</option><option value="reinvest">再投入其他資產</option><option value="other">其他</option></select></span></div>
+                        <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">金額</label><div class="relative flex items-center"><input type="number" inputmode="numeric" v-model.number="profitAdjustmentForm.amount" placeholder="0" class="w-full h-[50px] pl-11 pr-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold text-lg outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-50/50 transition-all shadow-sm placeholder:text-slate-300"><i class="fa-solid fa-dollar-sign absolute left-4 text-slate-400 text-base pointer-events-none"></i></div></div>
                         <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">備註（選填）</label><input type="text" v-model="profitAdjustmentForm.note" placeholder="例如：生活費、旅遊、補回" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl text-slate-700 font-bold outline-none focus:border-amber-500"></div>
                     </div>
                     <button @click="addProfitAdjustment" class="btn w-full mt-5 gap-2 !bg-amber-500 hover:!bg-amber-600 !text-white shadow-lg shadow-amber-200"><i class="fa-solid fa-check"></i> 新增獲利紀錄</button>
@@ -2124,11 +2124,11 @@ createApp({
             </div>
         </div>
 
-        <div v-if="showDividendManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-start z-[90] p-4 md:p-8 overflow-y-auto">
-            <div class="bg-white rounded-[2rem] w-full max-w-6xl shadow-2xl border border-white/80 overflow-hidden my-6">
+        <div v-stock-modal="'除息與增資'" v-if="showDividendManagerModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-start z-[90] p-4 md:p-8 overflow-y-auto">
+            <div class="stock-ui-panel bg-white rounded-[2rem] w-full max-w-6xl shadow-2xl border border-white/80 overflow-hidden my-6">
                 <div class="px-6 py-5 bg-gradient-to-r from-rose-600 to-orange-500 text-white flex items-center justify-between gap-4">
                     <div><h3 class="text-2xl font-black flex items-center gap-3"><i class="fa-solid fa-building-columns"></i> 除息與增資</h3><p class="text-sm font-bold text-rose-100 mt-1">集中管理股利與現金增資；公告條件共用，實際權益與認購股數依目前帳本獨立計算。</p></div>
-                    <button @click="closeDividendManagerModal" class="w-11 h-11 rounded-2xl bg-white/15 hover:bg-white/25 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+                    <button data-ui-dismiss="true" @click="closeDividendManagerModal" class="stock-ui-close w-11 h-11 rounded-2xl bg-white/15 hover:bg-white/25 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
                 </div>
 
                 <div class="px-6 pt-5"><div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200"><button type="button" @click="corporateActionMode='dividend'; resetDividendForm()" class="px-5 py-2.5 rounded-xl text-sm font-black transition" :class="corporateActionMode==='dividend' ? 'bg-white text-rose-600 shadow-sm' : 'text-slate-500'"><i class="fa-solid fa-gift mr-2"></i>股利 / 除權息</button><button type="button" @click="corporateActionMode='rights'; resetRightsIssueForm(); dividendSearchText=''" class="px-5 py-2.5 rounded-xl text-sm font-black transition" :class="corporateActionMode==='rights' ? 'bg-white text-cyan-700 shadow-sm' : 'text-slate-500'"><i class="fa-solid fa-coins mr-2"></i>現金增資</button></div></div>
@@ -2155,12 +2155,12 @@ createApp({
                                     </div>
                                 </div>
                                 <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">股票名稱</label><input v-model="dividendForm.name" placeholder="台積電" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">除權息日</label><input type="date" v-model="dividendForm.exDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">基準日（選填）</label><input type="date" v-model="dividendForm.recordDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">現金股利 元 / 股</label><input type="number" step="0.0001" v-model.number="dividendForm.cashDividendPerShare" placeholder="例如 4" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">現金發放日</label><input type="date" v-model="dividendForm.cashPaymentDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">股票股利 元 / 股</label><input type="number" step="0.0001" v-model.number="dividendForm.stockDividendPerShareYuan" placeholder="例如 1" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">股票發放日</label><input type="date" v-model="dividendForm.stockPaymentDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">除權息日</label><span class="stock-picker-host"><input v-stock-picker="'除權息日'" type="date" v-model="dividendForm.exDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></span></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">基準日（選填）</label><span class="stock-picker-host"><input v-stock-picker="'基準日'" type="date" v-model="dividendForm.recordDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></span></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">現金股利 元 / 股</label><input type="number" inputmode="decimal" step="0.0001" v-model.number="dividendForm.cashDividendPerShare" placeholder="例如 4" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">現金發放日</label><span class="stock-picker-host"><input v-stock-picker="'現金股利發放日'" type="date" v-model="dividendForm.cashPaymentDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></span></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">股票股利 元 / 股</label><input type="number" inputmode="decimal" step="0.0001" v-model.number="dividendForm.stockDividendPerShareYuan" placeholder="例如 1" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">股票發放日</label><span class="stock-picker-host"><input v-stock-picker="'股票股利撥股日'" type="date" v-model="dividendForm.stockPaymentDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></span></div>
                                 <div class="input-group">
                                     <label class="text-xs font-bold text-slate-500 mb-2 ml-1 flex items-center justify-between gap-2">
                                         <span>除權息前收盤價</span>
@@ -2169,12 +2169,12 @@ createApp({
                                             {{ isDividendPrevCloseLoading ? '抓取中' : '抓前收盤價' }}
                                         </button>
                                     </label>
-                                    <input type="number" step="0.01" v-model.number="dividendForm.prevClose" placeholder="除權息日前一交易日再填" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500">
+                                    <input type="number" inputmode="decimal" step="0.01" v-model.number="dividendForm.prevClose" placeholder="除權息日前一交易日再填" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500">
                                     <p class="mt-1 text-[11px] font-bold text-slate-400 leading-relaxed">公告時通常未知；除權息日當天或之後可按「抓前收盤價」，也可手動填入。</p>
                                 </div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">本帳本權利股數（選填覆寫）</label><input type="number" step="1" v-model.number="dividendForm.eligibleQty" placeholder="空白＝依除權息日前持股自算" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">本帳本扣繳稅額（選填）</label><input type="number" step="1" v-model.number="dividendForm.taxWithheld" placeholder="0" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">本帳本零股折現（選填）</label><input type="number" step="1" v-model.number="dividendForm.fractionalShareCash" placeholder="0" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">本帳本權利股數（選填覆寫）</label><input type="number" inputmode="numeric" step="1" v-model.number="dividendForm.eligibleQty" placeholder="空白＝依除權息日前持股自算" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">本帳本扣繳稅額（選填）</label><input type="number" inputmode="numeric" step="1" v-model.number="dividendForm.taxWithheld" placeholder="0" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">本帳本零股折現（選填）</label><input type="number" inputmode="numeric" step="1" v-model.number="dividendForm.fractionalShareCash" placeholder="0" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
                                 <div class="input-group md:col-span-2"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">備註</label><input v-model="dividendForm.note" placeholder="例如：手動輸入、公告來源" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-rose-500"></div>
                             </div>
                             <button @click="saveDividendAction" class="btn w-full mt-5 gap-2 !bg-rose-600 hover:!bg-rose-700 !text-white shadow-lg shadow-rose-200"><i class="fa-solid fa-check"></i> 儲存權息公告</button>
@@ -2201,12 +2201,12 @@ createApp({
                                     </div>
                                 </div>
                                 <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">股票名稱</label><input v-model="rightsIssueForm.name" placeholder="選擇股票後自動帶入" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">認購價格 元 / 股</label><input type="number" step="0.01" v-model.number="rightsIssueForm.rightsIssuePrice" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">可認股數（選填）</label><input type="number" step="1" v-model.number="rightsIssueForm.rightsEligibleQty" placeholder="例如 500" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">實際認購股數</label><input type="number" step="1" v-model.number="rightsIssueForm.rightsSubscribedQty" placeholder="例如 300" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">認購價格 元 / 股</label><input type="number" inputmode="decimal" step="0.01" v-model.number="rightsIssueForm.rightsIssuePrice" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">可認股數（選填）</label><input type="number" inputmode="numeric" step="1" v-model.number="rightsIssueForm.rightsEligibleQty" placeholder="例如 500" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">實際認購股數</label><input type="number" inputmode="numeric" step="1" v-model.number="rightsIssueForm.rightsSubscribedQty" placeholder="例如 300" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></div>
                                 <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">認購總額</label><div class="h-[46px] px-4 bg-white border border-slate-200 rounded-xl font-black text-cyan-700 flex items-center">{{ formatCurrency((Number(rightsIssueForm.rightsIssuePrice)||0) * (Number(rightsIssueForm.rightsSubscribedQty)||0)) }}</div></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">繳款日</label><input type="date" v-model="rightsIssueForm.rightsPaymentDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></div>
-                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">撥股日</label><input type="date" v-model="rightsIssueForm.rightsAllotmentDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">繳款日</label><span class="stock-picker-host"><input v-stock-picker="'增資繳款日'" type="date" v-model="rightsIssueForm.rightsPaymentDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></span></div>
+                                <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">撥股日</label><span class="stock-picker-host"><input v-stock-picker="'增資撥股日'" type="date" v-model="rightsIssueForm.rightsAllotmentDate" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></span></div>
                                 <div class="input-group md:col-span-2"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">備註</label><input v-model="rightsIssueForm.note" placeholder="例如：2026 現金增資認購" class="w-full h-[46px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-cyan-500"></div>
                             </div>
                             <button @click="saveRightsIssueAction" class="btn w-full mt-5 gap-2 !bg-cyan-600 hover:!bg-cyan-700 !text-white shadow-lg shadow-cyan-200"><i class="fa-solid fa-check"></i> 儲存現金增資</button>
@@ -2238,10 +2238,10 @@ createApp({
             </div>
         </div>
 
-        <div v-if="showLegacyAdjustmentModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[105] p-4 sm:p-6" @click.self="closeLegacyAdjustmentModal"><div class="bg-white w-full max-w-3xl rounded-[2rem] shadow-2xl overflow-hidden max-h-[calc(100vh-3rem)] sm:max-h-[calc(100vh-5rem)] flex flex-col"><div class="p-5 sm:p-6 bg-gradient-to-r from-amber-600 to-orange-500 text-white flex justify-between gap-4 shrink-0"><div><h3 class="text-xl font-black"><i class="fa-solid fa-scale-balanced mr-2"></i>舊資料帳務校正</h3><p class="text-xs font-bold text-amber-100 mt-1">只建立報表校正層，不修改任何早期買賣、現金或庫存紀錄。</p></div><button @click="closeLegacyAdjustmentModal" class="w-10 h-10 rounded-xl bg-white/15"><i class="fa-solid fa-xmark"></i></button></div><div class="p-5 sm:p-6 space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0"><div class="grid grid-cols-2 gap-3"><div class="rounded-2xl bg-amber-50 border border-amber-200 p-4"><div class="text-xs font-bold text-amber-600">目前未校正差額</div><div class="text-2xl font-black text-amber-800">{{ dashboardReconciliationGap >= 0 ? '+' : '-' }}{{ formatCurrency(Math.abs(dashboardReconciliationGap)) }}</div></div><div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4"><div class="text-xs font-bold text-emerald-600">已存在校正</div><div class="text-2xl font-black text-emerald-800">{{ legacyAdjustmentTotal >= 0 ? '+' : '' }}{{ formatCurrency(legacyAdjustmentTotal) }}</div></div></div><div class="rounded-2xl border border-slate-200 overflow-hidden"><div class="px-4 py-3 bg-slate-50 font-black text-slate-700">準備建立的個股校正</div><div v-if="reconciliationDiagnostic.rows.length===0" class="p-5 text-sm font-bold text-emerald-700">目前沒有需要校正的個股。</div><div v-else class="divide-y divide-slate-100 max-h-[240px] sm:max-h-[300px] overflow-y-auto overscroll-contain"><div v-for="row in reconciliationDiagnostic.rows" :key="'legacy-'+row.code" class="px-4 py-3 flex items-center justify-between"><div><div class="font-black text-slate-800">{{ row.name }} <span class="text-slate-400">({{ row.code }})</span></div><div class="text-[11px] font-bold text-slate-400">建立後此檔歷史差額會歸零</div></div><div class="font-black" :class="row.gap>=0?'text-red-600':'text-green-600'">{{ row.gap>=0?'+':'' }}{{ formatCurrency(row.gap) }}</div></div></div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs font-bold text-slate-500 leading-relaxed"><i class="fa-solid fa-shield-halved text-blue-500 mr-1"></i>這個功能適合處理升級前舊版本造成的成本口徑差異。校正可以隨時清除，原始交易永遠保留。</div><div class="flex gap-3"><button @click="closeLegacyAdjustmentModal" class="btn btn-secondary flex-1">取消</button><button @click="applyLegacyReconciliation" :disabled="reconciliationDiagnostic.rows.length===0" class="btn flex-1 !bg-amber-600 hover:!bg-amber-700 !text-white disabled:opacity-50"><i class="fa-solid fa-check mr-2"></i>建立校正</button></div></div></div></div>
+        <div v-stock-modal="'舊資料帳務校正'" v-if="showLegacyAdjustmentModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[105] p-4 sm:p-6" @click.self="closeLegacyAdjustmentModal"><div class="stock-ui-panel bg-white w-full max-w-3xl rounded-[2rem] shadow-2xl overflow-hidden max-h-[calc(100vh-3rem)] sm:max-h-[calc(100vh-5rem)] flex flex-col"><div class="p-5 sm:p-6 bg-gradient-to-r from-amber-600 to-orange-500 text-white flex justify-between gap-4 shrink-0"><div><h3 class="text-xl font-black"><i class="fa-solid fa-scale-balanced mr-2"></i>舊資料帳務校正</h3><p class="text-xs font-bold text-amber-100 mt-1">只建立報表校正層，不修改任何早期買賣、現金或庫存紀錄。</p></div><button data-ui-dismiss="true" @click="closeLegacyAdjustmentModal" class="stock-ui-close w-10 h-10 rounded-xl bg-white/15"><i class="fa-solid fa-xmark"></i></button></div><div class="p-5 sm:p-6 space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0"><div class="grid grid-cols-2 gap-3"><div class="rounded-2xl bg-amber-50 border border-amber-200 p-4"><div class="text-xs font-bold text-amber-600">目前未校正差額</div><div class="text-2xl font-black text-amber-800">{{ dashboardReconciliationGap >= 0 ? '+' : '-' }}{{ formatCurrency(Math.abs(dashboardReconciliationGap)) }}</div></div><div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4"><div class="text-xs font-bold text-emerald-600">已存在校正</div><div class="text-2xl font-black text-emerald-800">{{ legacyAdjustmentTotal >= 0 ? '+' : '' }}{{ formatCurrency(legacyAdjustmentTotal) }}</div></div></div><div class="rounded-2xl border border-slate-200 overflow-hidden"><div class="px-4 py-3 bg-slate-50 font-black text-slate-700">準備建立的個股校正</div><div v-if="reconciliationDiagnostic.rows.length===0" class="p-5 text-sm font-bold text-emerald-700">目前沒有需要校正的個股。</div><div v-else class="divide-y divide-slate-100 max-h-[240px] sm:max-h-[300px] overflow-y-auto overscroll-contain"><div v-for="row in reconciliationDiagnostic.rows" :key="'legacy-'+row.code" class="px-4 py-3 flex items-center justify-between"><div><div class="font-black text-slate-800">{{ row.name }} <span class="text-slate-400">({{ row.code }})</span></div><div class="text-[11px] font-bold text-slate-400">建立後此檔歷史差額會歸零</div></div><div class="font-black" :class="row.gap>=0?'text-red-600':'text-green-600'">{{ row.gap>=0?'+':'' }}{{ formatCurrency(row.gap) }}</div></div></div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs font-bold text-slate-500 leading-relaxed"><i class="fa-solid fa-shield-halved text-blue-500 mr-1"></i>這個功能適合處理升級前舊版本造成的成本口徑差異。校正可以隨時清除，原始交易永遠保留。</div><div class="flex gap-3"><button data-ui-dismiss="true" @click="closeLegacyAdjustmentModal" class="btn btn-secondary flex-1">取消</button><button @click="applyLegacyReconciliation" :disabled="reconciliationDiagnostic.rows.length===0" class="btn flex-1 !bg-amber-600 hover:!bg-amber-700 !text-white disabled:opacity-50"><i class="fa-solid fa-check mr-2"></i>建立校正</button></div></div></div></div>
 
-        <div v-if="showConfirmModal" class="stock-vue-dialog-overlay">
-            <section class="stock-vue-dialog-panel stock-vue-dialog-panel--danger" role="alertdialog" aria-modal="true" aria-labelledby="stock-vue-confirm-title">
+        <div v-stock-modal="'操作確認'" v-if="showConfirmModal" class="stock-ui-modal stock-ui-compact stock-vue-dialog-overlay">
+            <section class="stock-ui-panel stock-vue-dialog-panel stock-vue-dialog-panel--danger" role="alertdialog" aria-modal="true" aria-labelledby="stock-vue-confirm-title">
                 <div class="stock-dialog-kicker"><i class="fa-solid fa-shield-halved mr-2"></i>重要操作確認</div>
                 <div class="stock-vue-dialog-header">
                     <div class="stock-vue-dialog-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
@@ -2249,14 +2249,14 @@ createApp({
                 </div>
                 <p class="stock-vue-dialog-message">{{ confirmMessage }}</p>
                 <div class="stock-vue-dialog-footer">
-                    <button @click="showConfirmModal = false" type="button" class="stock-dialog-btn stock-dialog-btn--secondary">取消</button>
+                    <button data-ui-dismiss="true" @click="showConfirmModal = false" type="button" class="stock-dialog-btn stock-dialog-btn--secondary">取消</button>
                     <button @click="confirmAction" type="button" class="stock-dialog-btn stock-dialog-btn--primary"><i class="fa-solid fa-check"></i>確認執行</button>
                 </div>
             </section>
         </div>
 
-        <div v-if="showCashShortModal" @click.self="cancelCashShortBuy" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[120] p-6 transition-all duration-300">
-            <div class="bg-white w-full max-w-md rounded-[2rem] shadow-2xl overflow-hidden border border-amber-100 relative">
+        <div v-stock-modal="'資金不足處理'" v-if="showCashShortModal" @click.self="cancelCashShortBuy" class="stock-ui-modal stock-ui-compact fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[120] p-6 transition-all duration-300">
+            <div class="stock-ui-panel bg-white w-full max-w-md rounded-[2rem] shadow-2xl overflow-hidden border border-amber-100 relative">
                 <div class="p-7 bg-gradient-to-r from-amber-50 via-white to-yellow-50 border-b border-slate-100">
                     <div class="flex items-start gap-4">
                         <div class="relative shrink-0">
@@ -2271,7 +2271,7 @@ createApp({
                                 買入 <span class="text-slate-800">{{ cashShortTarget }}</span> 前，需先補足現金餘額。
                             </div>
                         </div>
-                        <button @click="cancelCashShortBuy" class="w-10 h-10 rounded-full bg-white/70 hover:bg-white border border-slate-200 text-slate-500 flex items-center justify-center active:scale-95 transition">
+                        <button data-ui-dismiss="true" @click="cancelCashShortBuy" class="stock-ui-close w-10 h-10 rounded-full bg-white/70 hover:bg-white border border-slate-200 text-slate-500 flex items-center justify-center active:scale-95 transition">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -2297,7 +2297,7 @@ createApp({
                         <div class="text-xs font-extrabold text-slate-600 mb-2">入金金額</div>
                         <div class="relative">
                             <i class="fa-solid fa-arrow-trend-up absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500"></i>
-                            <input type="number" v-model.number="cashShortForm.amount" class="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-300 font-black text-slate-800 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 transition" />
+                            <input type="number" inputmode="numeric" v-model.number="cashShortForm.amount" class="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-300 font-black text-slate-800 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 transition" />
                         </div>
                         <div class="mt-2 text-[11px] font-bold" :class="canProceedCashTopUp ? 'text-slate-500' : 'text-rose-600'">
                             <span v-if="canProceedCashTopUp">＊會新增一筆「入金」到資金流，日期使用交易日期（{{ cashShortTradeDate }}）。</span>
@@ -2311,7 +2311,7 @@ createApp({
                     </div>
 
                     <div class="flex gap-3 pt-2">
-                        <button @click="cancelCashShortBuy" class="h-12 flex-1 rounded-xl font-black bg-white border-2 border-slate-200 text-slate-600 hover:bg-slate-50 active:scale-[0.98] transition">取消買入</button>
+                        <button data-ui-dismiss="true" @click="cancelCashShortBuy" class="h-12 flex-1 rounded-xl font-black bg-white border-2 border-slate-200 text-slate-600 hover:bg-slate-50 active:scale-[0.98] transition">取消買入</button>
                         <button @click="confirmTopUpAndProceed" :disabled="!canProceedCashTopUp" class="h-12 flex-1 rounded-xl font-black text-white bg-gradient-to-r from-emerald-500 to-teal-600 shadow-lg shadow-emerald-300/40 hover:shadow-xl hover:shadow-emerald-300/60 hover:-translate-y-0.5 transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0">
                             <i class="fa-solid fa-check mr-2"></i>補入金並買入
                         </button>
@@ -2321,26 +2321,26 @@ createApp({
         </div>
 
 
-        <div v-if="showInfoModal" class="stock-vue-dialog-overlay">
-            <section class="stock-vue-dialog-panel" :class="'stock-vue-dialog-panel--' + getInfoDialogTone(infoTitle)" role="alertdialog" aria-modal="true" aria-labelledby="stock-vue-info-title">
+        <div v-stock-modal="'系統訊息'" v-if="showInfoModal" class="stock-ui-modal stock-ui-compact stock-vue-dialog-overlay">
+            <section class="stock-ui-panel stock-vue-dialog-panel" :class="'stock-vue-dialog-panel--' + getInfoDialogTone(infoTitle)" role="alertdialog" aria-modal="true" aria-labelledby="stock-vue-info-title">
                 <div class="stock-dialog-kicker"><i class="fa-solid fa-circle-info mr-2"></i>系統通知</div>
                 <div class="stock-vue-dialog-header">
                     <div class="stock-vue-dialog-icon"><i :class="'fa-solid ' + (getInfoDialogTone(infoTitle) === 'danger' ? 'fa-triangle-exclamation' : getInfoDialogTone(infoTitle) === 'success' ? 'fa-circle-check' : 'fa-circle-info')"></i></div>
                     <div><h3 id="stock-vue-info-title" class="stock-vue-dialog-title">{{ infoTitle || '操作提醒' }}</h3><p class="stock-vue-dialog-subtitle">{{ getInfoDialogTone(infoTitle) === 'danger' ? '請確認提示內容與後續操作' : '台股損益管理・系統訊息' }}</p></div>
                 </div>
                 <p class="stock-vue-dialog-message">{{ infoMessage }}</p>
-                <div class="stock-vue-dialog-footer"><button @click="showInfoModal = false" type="button" class="stock-dialog-btn stock-dialog-btn--primary"><i class="fa-solid fa-check"></i>我知道了</button></div>
+                <div class="stock-vue-dialog-footer"><button data-ui-dismiss="true" @click="showInfoModal = false" type="button" class="stock-dialog-btn stock-dialog-btn--primary"><i class="fa-solid fa-check"></i>我知道了</button></div>
             </section>
         </div>
         
         <!-- 雲端歷史版本與資料救援：與 Google 雲端設定共用同一組帳號。 -->
-        <div v-if="showGDriveHistoryModal" class="fixed inset-0 z-[150] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 md:p-6" @click.self="!gdriveBusy && (showGDriveHistoryModal = false)">
-            <section role="dialog" aria-modal="true" aria-label="雲端歷史版本與資料救援" class="w-full max-w-3xl max-h-[calc(100dvh-1.5rem)] md:max-h-[calc(100dvh-3rem)] rounded-[1.75rem] md:rounded-[2rem] bg-white shadow-2xl overflow-hidden flex flex-col relative">
+        <div v-stock-modal="'雲端歷史版本與資料救援'" v-if="showGDriveHistoryModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 z-[150] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 md:p-6" @click.self="!gdriveBusy && (showGDriveHistoryModal = false)">
+            <section role="dialog" aria-modal="true" aria-label="雲端歷史版本與資料救援" class="stock-ui-panel w-full max-w-3xl max-h-[calc(100dvh-1.5rem)] md:max-h-[calc(100dvh-3rem)] rounded-[1.75rem] md:rounded-[2rem] bg-white shadow-2xl overflow-hidden flex flex-col relative">
                 <header class="bg-gradient-to-r from-slate-950 via-indigo-950 to-violet-900 px-5 md:px-8 py-6 flex items-start justify-between gap-4 shrink-0 text-white">
                     <div class="flex gap-3 min-w-0"><div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0"><i class="fa-solid fa-clock-rotate-left text-xl text-violet-200"></i></div>
                         <div class="min-w-0"><div class="text-xl md:text-2xl font-black">雲端歷史版本</div><p class="text-xs md:text-sm text-violet-200 mt-1 leading-relaxed">找回過去的投資帳本・回復前自動建立救援快照</p></div>
                     </div>
-                    <button type="button" @click="showGDriveHistoryModal=false" :disabled="gdriveBusy" class="shrink-0 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-50" aria-label="關閉歷史版本"><i class="fa-solid fa-xmark"></i></button>
+                    <button data-ui-dismiss="true" type="button" @click="showGDriveHistoryModal=false" :disabled="gdriveBusy" class="stock-ui-close shrink-0 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-50" aria-label="關閉歷史版本"><i class="fa-solid fa-xmark"></i></button>
                 </header>
                 <div class="overflow-y-auto flex-1 px-4 md:px-8 py-5 space-y-4">
                     <div class="rounded-2xl bg-blue-50 border border-blue-200 p-4 text-sm font-bold text-blue-900 leading-relaxed">
@@ -2379,27 +2379,27 @@ createApp({
                 </div>
                 <footer class="shrink-0 border-t border-slate-100 bg-white px-4 md:px-8 py-4 flex items-center justify-between gap-2">
                     <span class="text-xs text-slate-500" v-if="gdriveBusy"><i class="fa-solid fa-spinner fa-spin mr-2"></i>{{ gdriveBusyText || '正在處理…' }}</span><span v-else class="text-xs text-slate-400">操作前會再次確認</span>
-                    <button @click="showGDriveHistoryModal=false" :disabled="gdriveBusy" class="h-11 px-6 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-50">關閉</button>
+                    <button data-ui-dismiss="true" @click="showGDriveHistoryModal=false" :disabled="gdriveBusy" class="h-11 px-6 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-50">關閉</button>
                 </footer>
             </section>
         </div>
 
-        <div v-if="showGDriveModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[85] p-4">
-            <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl shadow-slate-900/20 overflow-hidden relative flex flex-col max-h-[calc(100dvh-2rem)]">
-                <div class="p-6 md:p-8 border-b border-slate-100 shrink-0 sticky top-0 bg-white z-10"><div class="flex items-start justify-between gap-4"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600"><i class="fa-solid fa-cloud text-xl"></i></div><div><div class="text-xl font-extrabold text-slate-900">Google 雲端備份</div><div class="text-sm text-slate-500 mt-1">將資料備份到 Google Drive（AppDataFolder）或從雲端回復。</div></div></div><button @click="showGDriveModal = false" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-slate-200 active:scale-95"><i class="fa-solid fa-xmark"></i></button></div></div>
-                <div class="flex-1 overflow-y-auto"><div class="p-4 md:p-8 space-y-6 pb-32"><div class="rounded-2xl border border-slate-200 bg-slate-50 p-4"><div class="flex items-start justify-between gap-3 mb-3"><div><div class="text-sm font-bold text-slate-700">Google OAuth Client ID（Web）</div><div class="text-xs font-bold text-slate-500 mt-1">跨裝置備份會固定使用網站內建 Client ID；兩台裝置仍需選擇相同的 Google 帳號，並手動上傳與回復。</div></div><div class="shrink-0 rounded-full px-3 py-1 text-xs font-black" :class="gdriveClientIdSource === 'none' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'">{{ gdriveClientIdStatusText }}</div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4"><div class="rounded-xl bg-white border border-slate-200 p-3"><div class="text-xs font-bold text-slate-400">網站預設 Client ID</div><div class="mt-1 text-sm font-black text-slate-700">{{ gdriveDefaultClientId ? '已內建，可直接使用' : '尚未內建' }}</div></div><div class="rounded-xl bg-white border border-slate-200 p-3"><div class="text-xs font-bold text-slate-400">目前實際使用</div><div class="mt-1 text-sm font-black text-slate-700">{{ gdriveClientIdStatusText }}</div></div></div><input v-model="gdriveClientIdInput" type="text" placeholder="備用設定：僅自架且沒有網站預設 Client ID 時使用..." class="w-full h-12 px-4 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-400" /><div class="flex flex-wrap gap-3 mt-3"><button @click="saveGDriveClientId" :disabled="gdriveBusy" class="h-11 px-4 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed">儲存自訂 Client ID</button><button @click="clearGDriveClientId" :disabled="gdriveBusy" class="h-11 px-4 rounded-xl font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed">清除自訂</button><div class="text-xs text-slate-500 flex items-center">自訂：<span class="ml-1 font-mono text-slate-600">{{ gdriveClientId ? '已設定' : '未設定' }}</span></div></div><div v-if="!gdriveDefaultClientId && !gdriveClientId" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700">提醒：目前尚未在 index.html 內放入網站預設 Client ID，因此仍需先輸入自訂 Client ID 才能使用 Google 備份。</div></div><div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="flex items-center justify-between gap-3"><div class="text-sm font-extrabold text-slate-700">備份狀態</div><button @click="refreshGDriveCloudMeta" :disabled="gdriveBusy" class="h-9 px-3 rounded-xl text-xs font-extrabold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"><i class="fa-solid fa-rotate" :class="{'fa-spin': gdriveBusy}"></i> 刷新雲端狀態</button></div><div class="mt-3 rounded-2xl border p-4 flex items-center gap-3" :class="cloudBackupStatusClass"><div class="w-10 h-10 rounded-2xl bg-white/70 flex items-center justify-center shrink-0"><i :class="cloudBackupStatusIcon"></i></div><div class="min-w-0"><div class="text-sm font-black truncate">{{ cloudBackupStatusText }}</div><div class="text-xs font-bold opacity-80 truncate">{{ cloudBackupStatusSubtext }}</div><div v-if="gdriveCloudMeta && gdriveCloudMeta.lastCloudErrorMessage" class="mt-1 text-xs font-bold opacity-80 truncate">{{ gdriveCloudMeta.lastCloudErrorMessage }}</div></div></div><div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">雲端檔案最後修改</div><div class="mt-1 font-extrabold text-slate-800">{{ formatDateTime(gdriveCloudMeta.cloudFileModifiedTime) }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">最後操作來源</div><div class="mt-1 font-extrabold text-slate-800">{{ gdriveLastActionLabel }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">最後雲端上傳</div><div class="mt-1 font-extrabold text-slate-800">{{ formatDateTime(gdriveCloudMeta.lastCloudUploadAt) }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">最後雲端回復</div><div class="mt-1 font-extrabold text-slate-800">{{ formatDateTime(gdriveCloudMeta.lastCloudRestoreAt) }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">最新備份來源</div><div class="mt-1 font-extrabold text-slate-800">{{ gdriveCloudMeta.cloudBackupDeviceName || '—' }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">目前 Google 帳號</div><div class="mt-1 font-extrabold text-slate-800 truncate">{{ gdriveCloudMeta.googleAccountEmail || '尚未授權確認' }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">備份內容</div><div class="mt-1 font-extrabold text-slate-800">交易 {{ gdriveCloudMeta.cloudBackupTxCount || 0 }} 筆 / 資金 {{ gdriveCloudMeta.cloudBackupCashBookCount || 0 }} 筆</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">同名備份檔</div><div class="mt-1 font-extrabold text-slate-800">{{ gdriveCloudMeta.cloudDuplicateCount ? gdriveCloudMeta.cloudDuplicateCount + ' 個' : '—' }}</div></div></div></div></div></div><div class="sticky bottom-0 z-20 bg-white/95 backdrop-blur border-t border-slate-100 shrink-0"><div class="p-4 md:px-8 md:py-6 space-y-3"><button @click="openGDriveHistory" :disabled="gdriveBusy" class="w-full h-12 rounded-xl font-extrabold text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100 disabled:opacity-60 flex items-center justify-center gap-2"><i class="fa-solid fa-clock-rotate-left"></i> 雲端歷史版本與資料救援</button><div class="grid grid-cols-1 sm:grid-cols-3 gap-4"><button @click="uploadToGDrive" :disabled="gdriveBusy" class="h-14 rounded-2xl font-extrabold text-white bg-emerald-500 shadow-lg shadow-emerald-500/25 hover:bg-emerald-600 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> 上傳資料到雲端</button><button @click="restoreFromGDrive" :disabled="gdriveBusy" class="h-14 rounded-2xl font-extrabold text-white bg-indigo-500 shadow-lg shadow-indigo-500/25 hover:bg-indigo-600 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"><i class="fa-solid fa-cloud-arrow-down"></i> 從雲端回復資料</button><button @click="triggerDeleteGDriveBackup" :disabled="gdriveBusy" class="h-14 rounded-2xl font-extrabold text-white bg-rose-500 shadow-lg shadow-rose-500/25 hover:bg-rose-600 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"><i class="fa-solid fa-trash-can"></i> 移除最新備份</button></div><button @click="showGDriveModal = false" :disabled="gdriveBusy" class="w-full h-12 rounded-2xl font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed">關閉</button></div></div>
+        <div v-stock-modal="'Google 雲端備份設定'" v-if="showGDriveModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[85] p-4">
+            <div class="stock-ui-panel bg-white w-full max-w-xl rounded-3xl shadow-2xl shadow-slate-900/20 overflow-hidden relative flex flex-col max-h-[calc(100dvh-2rem)]">
+                <div class="p-6 md:p-8 border-b border-slate-100 shrink-0 sticky top-0 bg-white z-10"><div class="flex items-start justify-between gap-4"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600"><i class="fa-solid fa-cloud text-xl"></i></div><div><div class="text-xl font-extrabold text-slate-900">Google 雲端備份</div><div class="text-sm text-slate-500 mt-1">將資料備份到 Google Drive（AppDataFolder）或從雲端回復。</div></div></div><button data-ui-dismiss="true" @click="showGDriveModal = false" class="stock-ui-close w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-slate-200 active:scale-95"><i class="fa-solid fa-xmark"></i></button></div></div>
+                <div class="flex-1 overflow-y-auto"><div class="p-4 md:p-8 space-y-6 pb-32"><div class="rounded-2xl border border-slate-200 bg-slate-50 p-4"><div class="flex items-start justify-between gap-3 mb-3"><div><div class="text-sm font-bold text-slate-700">Google OAuth Client ID（Web）</div><div class="text-xs font-bold text-slate-500 mt-1">跨裝置備份會固定使用網站內建 Client ID；兩台裝置仍需選擇相同的 Google 帳號，並手動上傳與回復。</div></div><div class="shrink-0 rounded-full px-3 py-1 text-xs font-black" :class="gdriveClientIdSource === 'none' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'">{{ gdriveClientIdStatusText }}</div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4"><div class="rounded-xl bg-white border border-slate-200 p-3"><div class="text-xs font-bold text-slate-400">網站預設 Client ID</div><div class="mt-1 text-sm font-black text-slate-700">{{ gdriveDefaultClientId ? '已內建，可直接使用' : '尚未內建' }}</div></div><div class="rounded-xl bg-white border border-slate-200 p-3"><div class="text-xs font-bold text-slate-400">目前實際使用</div><div class="mt-1 text-sm font-black text-slate-700">{{ gdriveClientIdStatusText }}</div></div></div><input v-model="gdriveClientIdInput" type="text" placeholder="備用設定：僅自架且沒有網站預設 Client ID 時使用..." class="w-full h-12 px-4 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-400" /><div class="flex flex-wrap gap-3 mt-3"><button @click="saveGDriveClientId" :disabled="gdriveBusy" class="h-11 px-4 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed">儲存自訂 Client ID</button><button @click="clearGDriveClientId" :disabled="gdriveBusy" class="h-11 px-4 rounded-xl font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed">清除自訂</button><div class="text-xs text-slate-500 flex items-center">自訂：<span class="ml-1 font-mono text-slate-600">{{ gdriveClientId ? '已設定' : '未設定' }}</span></div></div><div v-if="!gdriveDefaultClientId && !gdriveClientId" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700">提醒：目前尚未在 index.html 內放入網站預設 Client ID，因此仍需先輸入自訂 Client ID 才能使用 Google 備份。</div></div><div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="flex items-center justify-between gap-3"><div class="text-sm font-extrabold text-slate-700">備份狀態</div><button @click="refreshGDriveCloudMeta" :disabled="gdriveBusy" class="h-9 px-3 rounded-xl text-xs font-extrabold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"><i class="fa-solid fa-rotate" :class="{'fa-spin': gdriveBusy}"></i> 刷新雲端狀態</button></div><div class="mt-3 rounded-2xl border p-4 flex items-center gap-3" :class="cloudBackupStatusClass"><div class="w-10 h-10 rounded-2xl bg-white/70 flex items-center justify-center shrink-0"><i :class="cloudBackupStatusIcon"></i></div><div class="min-w-0"><div class="text-sm font-black truncate">{{ cloudBackupStatusText }}</div><div class="text-xs font-bold opacity-80 truncate">{{ cloudBackupStatusSubtext }}</div><div v-if="gdriveCloudMeta && gdriveCloudMeta.lastCloudErrorMessage" class="mt-1 text-xs font-bold opacity-80 truncate">{{ gdriveCloudMeta.lastCloudErrorMessage }}</div></div></div><div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">雲端檔案最後修改</div><div class="mt-1 font-extrabold text-slate-800">{{ formatDateTime(gdriveCloudMeta.cloudFileModifiedTime) }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">最後操作來源</div><div class="mt-1 font-extrabold text-slate-800">{{ gdriveLastActionLabel }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">最後雲端上傳</div><div class="mt-1 font-extrabold text-slate-800">{{ formatDateTime(gdriveCloudMeta.lastCloudUploadAt) }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">最後雲端回復</div><div class="mt-1 font-extrabold text-slate-800">{{ formatDateTime(gdriveCloudMeta.lastCloudRestoreAt) }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">最新備份來源</div><div class="mt-1 font-extrabold text-slate-800">{{ gdriveCloudMeta.cloudBackupDeviceName || '—' }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">目前 Google 帳號</div><div class="mt-1 font-extrabold text-slate-800 truncate">{{ gdriveCloudMeta.googleAccountEmail || '尚未授權確認' }}</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">備份內容</div><div class="mt-1 font-extrabold text-slate-800">交易 {{ gdriveCloudMeta.cloudBackupTxCount || 0 }} 筆 / 資金 {{ gdriveCloudMeta.cloudBackupCashBookCount || 0 }} 筆</div></div><div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><div class="font-bold text-slate-500">同名備份檔</div><div class="mt-1 font-extrabold text-slate-800">{{ gdriveCloudMeta.cloudDuplicateCount ? gdriveCloudMeta.cloudDuplicateCount + ' 個' : '—' }}</div></div></div></div></div></div><div class="sticky bottom-0 z-20 bg-white/95 backdrop-blur border-t border-slate-100 shrink-0"><div class="p-4 md:px-8 md:py-6 space-y-3"><button @click="openGDriveHistory" :disabled="gdriveBusy" class="w-full h-12 rounded-xl font-extrabold text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100 disabled:opacity-60 flex items-center justify-center gap-2"><i class="fa-solid fa-clock-rotate-left"></i> 雲端歷史版本與資料救援</button><div class="grid grid-cols-1 sm:grid-cols-3 gap-4"><button @click="uploadToGDrive" :disabled="gdriveBusy" class="h-14 rounded-2xl font-extrabold text-white bg-emerald-500 shadow-lg shadow-emerald-500/25 hover:bg-emerald-600 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> 上傳資料到雲端</button><button @click="restoreFromGDrive" :disabled="gdriveBusy" class="h-14 rounded-2xl font-extrabold text-white bg-indigo-500 shadow-lg shadow-indigo-500/25 hover:bg-indigo-600 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"><i class="fa-solid fa-cloud-arrow-down"></i> 從雲端回復資料</button><button @click="triggerDeleteGDriveBackup" :disabled="gdriveBusy" class="h-14 rounded-2xl font-extrabold text-white bg-rose-500 shadow-lg shadow-rose-500/25 hover:bg-rose-600 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"><i class="fa-solid fa-trash-can"></i> 移除最新備份</button></div><button data-ui-dismiss="true" @click="showGDriveModal = false" :disabled="gdriveBusy" class="w-full h-12 rounded-2xl font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed">關閉</button></div></div>
                 <div v-if="gdriveBusy" class="absolute inset-0 bg-white/75 backdrop-blur-sm flex items-center justify-center"><div class="flex items-center gap-3 bg-white rounded-2xl px-5 py-4 shadow-lg border border-slate-200"><i class="fa-solid fa-spinner fa-spin text-slate-600"></i><div class="text-sm font-bold text-slate-700">{{ gdriveBusyText || '處理中…' }}</div></div></div>
             </div>
         </div>
 
         
-        <div v-if="showCommodityModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[80] p-4 transition-all duration-300" @click.self="showCommodityModal = false">
-            <div class="bg-white w-full max-w-4xl rounded-[2rem] shadow-2xl relative flex flex-col max-h-[90vh]">
+        <div v-stock-modal="'商品期貨'" v-if="showCommodityModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[80] p-4 transition-all duration-300" @click.self="showCommodityModal = false">
+            <div class="stock-ui-panel bg-white w-full max-w-4xl rounded-[2rem] shadow-2xl relative flex flex-col max-h-[90vh]">
                 <div class="flex justify-between items-center p-6 border-b border-slate-100">
                     <h3 class="text-2xl font-extrabold text-slate-800 flex items-center">
                         <i class="fa-solid fa-coins text-amber-500 mr-3"></i> 即時商品期貨查價
                     </h3>
-                    <button @click="showCommodityModal = false" class="w-9 h-9 rounded-full bg-slate-50 text-slate-400 border border-slate-200 flex items-center justify-center hover:bg-slate-100 transition" aria-label="關閉">
+                    <button data-ui-dismiss="true" @click="showCommodityModal = false" class="stock-ui-close w-9 h-9 rounded-full bg-slate-50 text-slate-400 border border-slate-200 flex items-center justify-center hover:bg-slate-100 transition" aria-label="關閉">
                         <i class="fa-solid fa-times"></i>
                     </button>
                 </div>
@@ -2457,15 +2457,15 @@ createApp({
 
                     <div class="flex flex-wrap gap-2 justify-end">
                         <button @click="refreshCommodityWidgets" class="btn btn-secondary !rounded-xl !h-11 !px-4"><i class="fa-solid fa-rotate-right mr-2"></i>重新載入</button>
-                        <button @click="showCommodityModal = false" class="btn btn-primary !rounded-xl !h-11 !px-4"><i class="fa-solid fa-check mr-2"></i>完成</button>
+                        <button data-ui-dismiss="true" @click="showCommodityModal = false" class="btn btn-primary !rounded-xl !h-11 !px-4"><i class="fa-solid fa-check mr-2"></i>完成</button>
                     </div>
                 </div>
             </div>
         </div>
 
-<div v-if="showHelpModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[80] p-4 transition-all duration-300">
-             <div class="bg-white w-full max-w-2xl rounded-[2rem] shadow-2xl relative flex flex-col max-h-[90vh]">
-                <div class="flex justify-between items-center p-6 border-b border-slate-100"><h3 class="text-2xl font-extrabold text-slate-800 flex items-center"><i class="fa-solid fa-book-open text-blue-500 mr-3"></i> 系統使用說明</h3><button @click="showHelpModal = false" class="w-9 h-9 rounded-full bg-slate-50 text-slate-400 border border-slate-200 flex items-center justify-center hover:bg-slate-100 transition"><i class="fa-solid fa-times"></i></button></div>
+<div v-stock-modal="'使用說明'" v-if="showHelpModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex justify-center items-center z-[80] p-4 transition-all duration-300">
+             <div class="stock-ui-panel bg-white w-full max-w-2xl rounded-[2rem] shadow-2xl relative flex flex-col max-h-[90vh]">
+                <div class="flex justify-between items-center p-6 border-b border-slate-100"><h3 class="text-2xl font-extrabold text-slate-800 flex items-center"><i class="fa-solid fa-book-open text-blue-500 mr-3"></i> 系統使用說明</h3><button data-ui-dismiss="true" @click="showHelpModal = false" class="stock-ui-close w-9 h-9 rounded-full bg-slate-50 text-slate-400 border border-slate-200 flex items-center justify-center hover:bg-slate-100 transition"><i class="fa-solid fa-times"></i></button></div>
                 <div class="overflow-y-auto p-6 space-y-8">
     <div>
         <h4 class="text-lg font-black text-slate-700 mb-3 flex items-center">快速入門</h4>
@@ -2655,13 +2655,13 @@ createApp({
         </div>
     </div>
 </div>
-                <div class="p-6 border-t border-slate-100"><button @click="showHelpModal = false" class="w-full h-[50px] bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-500/30 active:scale-95 transition-transform">了解，開始使用</button></div>
+                <div class="p-6 border-t border-slate-100"><button data-ui-dismiss="true" @click="showHelpModal = false" class="w-full h-[50px] bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-500/30 active:scale-95 transition-transform">了解，開始使用</button></div>
              </div>
         </div>
 
-        <div v-if="showSettings" class="fixed inset-0 bg-slate-900/50 backdrop-blur-md flex justify-center items-start z-50 p-3 sm:p-4 overflow-y-auto">
-            <div class="modal-scroll bg-white/95 backdrop-blur-2xl rounded-[2rem] p-6 sm:p-7 w-full max-w-lg max-h-[calc(100vh-24px)] sm:max-h-[calc(100vh-32px)] overflow-y-auto shadow-[0_35px_100px_-35px_rgba(15,23,42,0.55)] border border-white/80 relative my-0">
-                <button @click="showSettings = false" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-50 text-slate-400 border border-slate-200 flex items-center justify-center active:bg-slate-200 transition-colors"><i class="fa-solid fa-times"></i></button>
+        <div v-stock-modal="'費率設定'" v-if="showSettings" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/50 backdrop-blur-md flex justify-center items-start z-50 p-3 sm:p-4 overflow-y-auto">
+            <div class="stock-ui-panel modal-scroll bg-white/95 backdrop-blur-2xl rounded-[2rem] p-6 sm:p-7 w-full max-w-lg max-h-[calc(100vh-24px)] sm:max-h-[calc(100vh-32px)] overflow-y-auto shadow-[0_35px_100px_-35px_rgba(15,23,42,0.55)] border border-white/80 relative my-0">
+                <button data-ui-dismiss="true" @click="showSettings = false" class="stock-ui-close absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-50 text-slate-400 border border-slate-200 flex items-center justify-center active:bg-slate-200 transition-colors"><i class="fa-solid fa-times"></i></button>
                 <div class="pr-12">
                     <div class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-700 border border-blue-100">
                         <i class="fa-solid fa-sliders"></i>
@@ -2708,7 +2708,7 @@ createApp({
                     </div>
                     <div class="mt-3">
                         <label class="mb-2 block text-xs font-bold text-slate-500">自訂折扣倍數</label>
-                        <input type="number" step="0.01" v-model.number="settings.discount" class="w-full h-12 px-4 bg-white border border-slate-300 rounded-2xl text-slate-700 font-bold text-base outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm" placeholder="例如 1、0.6、0.3">
+                        <input type="number" inputmode="decimal" step="0.01" v-model.number="settings.discount" class="w-full h-12 px-4 bg-white border border-slate-300 rounded-2xl text-slate-700 font-bold text-base outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all shadow-sm" placeholder="例如 1、0.6、0.3">
                     </div>
                 </div>
 
@@ -2719,19 +2719,19 @@ createApp({
                     </div>
                     <div class="rounded-2xl border border-slate-200 bg-white p-4">
                         <label class="block text-xs font-bold text-slate-500 mb-2">手續費率 (%)</label>
-                        <input type="number" step="0.0001" v-model.number="settings.feeRate" class="w-full h-12 px-4 bg-slate-50 border border-slate-300 rounded-2xl text-slate-700 font-bold text-base outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all">
+                        <input type="number" inputmode="decimal" step="0.0001" v-model.number="settings.feeRate" class="w-full h-12 px-4 bg-slate-50 border border-slate-300 rounded-2xl text-slate-700 font-bold text-base outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all">
                     </div>
                     <div class="rounded-2xl border border-slate-200 bg-white p-4">
                         <label class="block text-xs font-bold text-slate-500 mb-2">最低手續費 (元)</label>
-                        <input type="number" v-model.number="settings.minFee" class="w-full h-12 px-4 bg-slate-50 border border-slate-300 rounded-2xl text-slate-700 font-bold text-base outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all">
+                        <input type="number" inputmode="numeric" v-model.number="settings.minFee" class="w-full h-12 px-4 bg-slate-50 border border-slate-300 rounded-2xl text-slate-700 font-bold text-base outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all">
                     </div>
                     <div class="rounded-2xl border border-slate-200 bg-white p-4">
                         <label class="block text-xs font-bold text-slate-500 mb-2">證交稅率 (%)</label>
-                        <input type="number" step="0.0001" v-model.number="settings.taxRate" class="w-full h-12 px-4 bg-slate-50 border border-slate-300 rounded-2xl text-slate-700 font-bold text-base outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all">
+                        <input type="number" inputmode="decimal" step="0.0001" v-model.number="settings.taxRate" class="w-full h-12 px-4 bg-slate-50 border border-slate-300 rounded-2xl text-slate-700 font-bold text-base outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all">
                     </div>
                     <div class="rounded-2xl border border-slate-200 bg-white p-4">
                         <label class="block text-xs font-bold text-slate-500 mb-2">當沖證交稅率 (%)</label>
-                        <input type="number" step="0.0001" v-model.number="settings.dayTradeTaxRate" class="w-full h-12 px-4 bg-slate-50 border border-slate-300 rounded-2xl text-slate-700 font-bold text-base outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all">
+                        <input type="number" inputmode="decimal" step="0.0001" v-model.number="settings.dayTradeTaxRate" class="w-full h-12 px-4 bg-slate-50 border border-slate-300 rounded-2xl text-slate-700 font-bold text-base outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 transition-all">
                     </div>
                 </div>
 
@@ -2748,9 +2748,9 @@ createApp({
             </div>
         </div>
 
-        <div v-if="showSecurityModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-50 p-4">
-            <div class="bg-white rounded-[2rem] p-8 w-full max-w-sm shadow-2xl relative">
-                <button @click="showSecurityModal = false" class="absolute top-6 right-6 w-9 h-9 rounded-full bg-slate-50 text-slate-400 border border-slate-200 flex items-center justify-center active:bg-slate-200 transition-colors"><i class="fa-solid fa-times"></i></button>
+        <div v-stock-modal="'安全性設定'" v-if="showSecurityModal" class="stock-ui-modal stock-ui-compact fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-50 p-4">
+            <div class="stock-ui-panel bg-white rounded-[2rem] p-8 w-full max-w-sm shadow-2xl relative">
+                <button data-ui-dismiss="true" @click="showSecurityModal = false" class="stock-ui-close absolute top-6 right-6 w-9 h-9 rounded-full bg-slate-50 text-slate-400 border border-slate-200 flex items-center justify-center active:bg-slate-200 transition-colors"><i class="fa-solid fa-times"></i></button>
                 <h3 class="text-xl font-extrabold mb-8 text-slate-800 flex items-center tracking-tight">安全性設定</h3>
                 <div class="space-y-4">
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex justify-between items-center">
@@ -2766,9 +2766,9 @@ createApp({
             </div>
         </div>
 
-        <div v-if="showChangePasswordModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-[60] p-4">
-             <div class="bg-white rounded-[2rem] p-8 w-full max-w-sm shadow-2xl relative">
-                <button @click="showChangePasswordModal = false; showSecurityModal = true" class="absolute top-6 right-6 w-9 h-9 rounded-full bg-slate-50 text-slate-400 border border-slate-200 flex items-center justify-center active:bg-slate-200 transition-colors"><i class="fa-solid fa-times"></i></button>
+        <div v-stock-modal="'變更密碼'" v-if="showChangePasswordModal" class="stock-ui-modal stock-ui-compact fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-[60] p-4">
+             <div class="stock-ui-panel bg-white rounded-[2rem] p-8 w-full max-w-sm shadow-2xl relative">
+                <button data-ui-dismiss="true" @click="showChangePasswordModal = false; showSecurityModal = true" class="stock-ui-close absolute top-6 right-6 w-9 h-9 rounded-full bg-slate-50 text-slate-400 border border-slate-200 flex items-center justify-center active:bg-slate-200 transition-colors"><i class="fa-solid fa-times"></i></button>
                 <h3 class="text-xl font-extrabold mb-6 text-slate-800">變更密碼</h3>
                 <div class="space-y-4">
                     <div class="input-group"><label class="text-xs font-bold text-slate-500 mb-2 ml-1">舊密碼</label><input type="password" v-model="changePassInput.old" class="w-full h-[50px] px-4 bg-white border border-slate-300 rounded-xl font-bold outline-none focus:border-blue-500"></div>
@@ -2779,15 +2779,15 @@ createApp({
         </div>
 
 
-        <div v-if="showCategoryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-[75] p-4 transition-opacity">
-            <div class="bg-white rounded-[1.75rem] w-full max-w-lg shadow-2xl relative animate-slide-up md:animate-none max-h-[88vh] overflow-y-auto">
+        <div v-stock-modal="'個股族群分類'" v-if="showCategoryModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-[75] p-4 transition-opacity">
+            <div class="stock-ui-panel bg-white rounded-[1.75rem] w-full max-w-lg shadow-2xl relative animate-slide-up md:animate-none max-h-[88vh] overflow-y-auto">
                 <div class="p-5 md:p-7">
                     <div class="flex items-start justify-between gap-4 mb-5">
                         <div class="flex items-center gap-3">
                             <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-sm"><i class="fa-solid fa-layer-group"></i></div>
                             <div><div class="text-lg font-black text-slate-800 leading-tight">編輯個股族群</div><div class="text-xs font-bold text-slate-400 mt-1">{{ categoryEditStock ? displayNameWithCode(categoryEditStock.code, categoryEditStock.name) : '' }}</div></div>
                         </div>
-                        <button @click="showCategoryModal=false" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+                        <button data-ui-dismiss="true" @click="showCategoryModal=false" class="stock-ui-close w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
                     </div>
 
                     <div v-if="categoryEditStock" class="space-y-4">
@@ -2841,15 +2841,15 @@ createApp({
             </div>
         </div>
 
-        <div v-if="showCategoryManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-[77] p-4 transition-opacity">
-            <div class="bg-white rounded-[1.75rem] w-full max-w-3xl shadow-2xl relative animate-slide-up md:animate-none max-h-[88vh] overflow-y-auto">
+        <div v-stock-modal="'族群管理'" v-if="showCategoryManagerModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-[77] p-4 transition-opacity">
+            <div class="stock-ui-panel bg-white rounded-[1.75rem] w-full max-w-3xl shadow-2xl relative animate-slide-up md:animate-none max-h-[88vh] overflow-y-auto">
                 <div class="p-5 md:p-7">
                     <div class="flex items-start justify-between gap-4 mb-5">
                         <div class="flex items-center gap-3">
                             <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-sm"><i class="fa-solid fa-list-check"></i></div>
                             <div><div class="text-lg font-black text-slate-800 leading-tight">族群管理後台</div><div class="text-xs font-bold text-slate-400 mt-1">新增、改名、刪除大類股 / 細產業 / 題材族群，不用再改程式碼。</div></div>
                         </div>
-                        <button @click="showCategoryManagerModal=false" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+                        <button data-ui-dismiss="true" @click="showCategoryManagerModal=false" class="stock-ui-close w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
                     </div>
 
                     <div class="grid grid-cols-3 gap-2 mb-5">
@@ -2886,15 +2886,15 @@ createApp({
             </div>
         </div>
 
-        <div v-if="showCategoryDbModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-[76] p-4 transition-opacity">
-            <div class="bg-white rounded-[1.75rem] w-full max-w-2xl shadow-2xl relative animate-slide-up md:animate-none max-h-[88vh] overflow-y-auto">
+        <div v-stock-modal="'族群資料庫'" v-if="showCategoryDbModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-[76] p-4 transition-opacity">
+            <div class="stock-ui-panel bg-white rounded-[1.75rem] w-full max-w-2xl shadow-2xl relative animate-slide-up md:animate-none max-h-[88vh] overflow-y-auto">
                 <div class="p-5 md:p-7">
                     <div class="flex items-start justify-between gap-4 mb-5">
                         <div class="flex items-center gap-3">
                             <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-sm"><i class="fa-solid fa-database"></i></div>
                             <div><div class="text-lg font-black text-slate-800 leading-tight">族群資料庫匯入 / 匯出</div><div class="text-xs font-bold text-slate-400 mt-1">可匯入台股熱門族群表，或匯出你目前的個股分類。</div></div>
                         </div>
-                        <button @click="showCategoryDbModal=false" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+                        <button data-ui-dismiss="true" @click="showCategoryDbModal=false" class="stock-ui-close w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
@@ -2921,7 +2921,7 @@ createApp({
                             <div class="flex items-center gap-2 mt-4"><div class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 border border-slate-100"><i class="fa-solid fa-file-import"></i></div><div class="flex-1 min-w-0"><div class="text-xs font-bold text-slate-400 uppercase">JSON</div><div class="text-sm font-black text-slate-700 truncate">{{ categoryDbImportFileName || '尚未選擇檔案' }}</div></div></div>
                             <input ref="categoryDbImportInput" type="file" accept=".json,application/json" class="hidden" @change="onCategoryDbFileChange">
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
-                                <button @click="$refs.categoryDbImportInput && $refs.categoryDbImportInput.click()" class="h-12 rounded-xl font-extrabold text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 active:scale-[0.98] transition flex items-center justify-center gap-2"><i class="fa-solid fa-folder-open"></i> 選擇檔案</button>
+                                <button @click="$refs.categoryDbImportInput && $refs.categoryDbImportInput.click()" class="stock-ui-file-trigger h-12 rounded-xl font-extrabold text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 active:scale-[0.98] transition flex items-center justify-center gap-2"><i class="fa-solid fa-folder-open"></i> 選擇檔案</button>
                                 <button :disabled="!categoryDbImportFile" @click="importCategoryDatabase('merge')" class="h-12 rounded-xl font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"><i class="fa-solid fa-code-merge"></i> 合併匯入</button>
                                 <button :disabled="!categoryDbImportFile" @click="importCategoryDatabase('overwrite')" class="h-12 rounded-xl font-extrabold text-white bg-rose-600 hover:bg-rose-700 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> 覆蓋匯入</button>
                             </div>
@@ -2937,15 +2937,15 @@ createApp({
             </div>
         </div>
 
-        <div v-if="showExportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-[70] p-4 transition-opacity">
-            <div class="bg-white rounded-[1.75rem] w-full max-w-md shadow-2xl relative animate-slide-up md:animate-none max-h-[85vh] overflow-y-auto">
+        <div v-stock-modal="'備份與還原'" v-if="showExportModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-[70] p-4 transition-opacity">
+            <div class="stock-ui-panel bg-white rounded-[1.75rem] w-full max-w-md shadow-2xl relative animate-slide-up md:animate-none max-h-[85vh] overflow-y-auto">
                 <div class="p-5 md:p-7">
-                    <div class="flex items-start justify-between gap-4 mb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-sm"><i class="fa-solid fa-shield-cloud"></i></div><div><div class="text-lg font-black text-slate-800 leading-tight">備份與還原</div><div class="text-xs font-bold text-slate-400 mt-1">本機 JSON 與 Google 雲端備份集中在同一個入口。</div></div></div><button @click="showExportModal=false" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button></div>
+                    <div class="flex items-start justify-between gap-4 mb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-sm"><i class="fa-solid fa-shield-cloud"></i></div><div><div class="text-lg font-black text-slate-800 leading-tight">備份與還原</div><div class="text-xs font-bold text-slate-400 mt-1">本機 JSON 與 Google 雲端備份集中在同一個入口。</div></div></div><button data-ui-dismiss="true" @click="showExportModal=false" class="stock-ui-close w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button></div>
                     <div class="grid grid-cols-2 gap-2 mb-4"><button @click="backupMode='local'" :class="backupMode==='local' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-50 text-slate-600 border border-slate-200'" class="h-11 rounded-xl font-extrabold transition-all"><i class="fa-solid fa-hard-drive mr-2"></i>本機備份</button><button @click="backupMode='cloud'" :class="backupMode==='cloud' ? 'bg-blue-600 text-white shadow' : 'bg-slate-50 text-slate-600 border border-slate-200'" class="h-11 rounded-xl font-extrabold transition-all"><i class="fa-solid fa-cloud mr-2"></i>雲端備份</button></div>
                     <div v-if="backupMode==='local'">
                     <div class="grid grid-cols-2 gap-2 mb-5"><button @click="backupTab='download'" :class="backupTab==='download' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200'" class="h-10 rounded-xl font-extrabold border transition-all"><i class="fa-solid fa-download mr-2"></i>下載</button><button @click="backupTab='restore'" :class="backupTab==='restore' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-slate-50 text-slate-500 border-slate-200'" class="h-10 rounded-xl font-extrabold border transition-all"><i class="fa-solid fa-rotate-right mr-2"></i>還原</button></div>
-                    <div v-if="backupTab==='download'"><div class="space-y-4"><div><div class="text-sm font-extrabold text-slate-700 mb-2">檔案名稱</div><div class="flex items-center gap-2"><input v-model="exportFileName" class="flex-1 h-12 rounded-xl px-4 text-slate-700 font-bold bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-300" placeholder="stock_backup_YYYY-MM-DD"><div class="text-sm font-black text-slate-400">.json</div></div><div class="text-xs font-bold text-slate-400 mt-2">包含：交易紀錄／入出金／獲利提領補回／自選股／分類／設定參數／最新價格／狀態／更新時間</div></div><div class="flex gap-3"><button @click="showExportModal=false" class="flex-1 h-12 rounded-xl font-extrabold text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 active:scale-[0.98] transition-all">取消</button><button @click="confirmExport" class="flex-1 h-12 rounded-xl font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-download"></i> 確認下載</button></div></div></div>
-                    <div v-else class="space-y-4"><div class="rounded-2xl border border-amber-200 bg-amber-50 p-4"><div class="text-sm font-black text-amber-700 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> 還原會覆蓋目前本機資料</div><div class="text-xs font-bold text-amber-700/80 mt-1">建議先下載一份備份，再進行還原。</div></div><div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-sm font-extrabold text-slate-700 mb-2">備份檔案</div><div class="flex items-center gap-2"><div class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 border border-slate-100"><i class="fa-solid fa-file-code"></i></div><div class="flex-1 min-w-0"><div class="text-xs font-bold text-slate-400 uppercase">JSON</div><div class="text-sm font-black text-slate-700 truncate">{{ restoreFileName || '尚未選擇檔案' }}</div></div></div><input ref="restoreFileInput" type="file" accept=".json,application/json" class="hidden" @change="onRestoreBackupFileChange"><div class="flex flex-col md:flex-row gap-3 mt-4"><button @click="$refs.restoreFileInput && $refs.restoreFileInput.click()" class="w-full md:flex-1 h-12 rounded-xl font-extrabold text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 active:scale-[0.98] transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-folder-open"></i> 選擇檔案</button><button :disabled="!restoreFileObject || restoreBusy" @click="confirmRestoreFromBackupFile" class="w-full md:flex-1 h-12 rounded-xl font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-rotate-right"></i> 立即還原</button></div><div v-if="restoreBusy" class="mt-3 text-xs font-bold text-slate-500 flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin"></i> 正在還原備份…</div></div><div class="flex gap-3"><button @click="showExportModal=false" class="flex-1 h-12 rounded-xl font-extrabold text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 active:scale-[0.98] transition-all">關閉</button><button @click="backupTab='download'" class="flex-1 h-12 rounded-xl font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.98] transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-download"></i> 先下載備份</button></div></div>
+                    <div v-if="backupTab==='download'"><div class="space-y-4"><div><div class="text-sm font-extrabold text-slate-700 mb-2">檔案名稱</div><div class="flex items-center gap-2"><input v-model="exportFileName" class="flex-1 h-12 rounded-xl px-4 text-slate-700 font-bold bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-300" placeholder="stock_backup_YYYY-MM-DD"><div class="text-sm font-black text-slate-400">.json</div></div><div class="text-xs font-bold text-slate-400 mt-2">包含：交易紀錄／入出金／獲利提領補回／自選股／分類／設定參數／最新價格／狀態／更新時間</div></div><div class="flex gap-3"><button data-ui-dismiss="true" @click="showExportModal=false" class="flex-1 h-12 rounded-xl font-extrabold text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 active:scale-[0.98] transition-all">取消</button><button @click="confirmExport" class="flex-1 h-12 rounded-xl font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-download"></i> 確認下載</button></div></div></div>
+                    <div v-else class="space-y-4"><div class="rounded-2xl border border-amber-200 bg-amber-50 p-4"><div class="text-sm font-black text-amber-700 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> 還原會覆蓋目前本機資料</div><div class="text-xs font-bold text-amber-700/80 mt-1">建議先下載一份備份，再進行還原。</div></div><div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-sm font-extrabold text-slate-700 mb-2">備份檔案</div><div class="flex items-center gap-2"><div class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 border border-slate-100"><i class="fa-solid fa-file-code"></i></div><div class="flex-1 min-w-0"><div class="text-xs font-bold text-slate-400 uppercase">JSON</div><div class="text-sm font-black text-slate-700 truncate">{{ restoreFileName || '尚未選擇檔案' }}</div></div></div><input ref="restoreFileInput" type="file" accept=".json,application/json" class="hidden" @change="onRestoreBackupFileChange"><div class="flex flex-col md:flex-row gap-3 mt-4"><button @click="$refs.restoreFileInput && $refs.restoreFileInput.click()" class="stock-ui-file-trigger w-full md:flex-1 h-12 rounded-xl font-extrabold text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 active:scale-[0.98] transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-folder-open"></i> 選擇檔案</button><button :disabled="!restoreFileObject || restoreBusy" @click="confirmRestoreFromBackupFile" class="w-full md:flex-1 h-12 rounded-xl font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-rotate-right"></i> 立即還原</button></div><div v-if="restoreBusy" class="mt-3 text-xs font-bold text-slate-500 flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin"></i> 正在還原備份…</div></div><div class="flex gap-3"><button data-ui-dismiss="true" @click="showExportModal=false" class="flex-1 h-12 rounded-xl font-extrabold text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 active:scale-[0.98] transition-all">關閉</button><button @click="backupTab='download'" class="flex-1 h-12 rounded-xl font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.98] transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-download"></i> 先下載備份</button></div></div>
                     </div>
                     <div v-else class="space-y-4">
                         <div class="rounded-2xl border border-blue-200 bg-blue-50 p-3 text-xs font-bold text-blue-900 leading-relaxed">跨裝置使用方式：在資料最新的裝置按「上傳」，到另一台裝置選擇<strong>相同 Google 帳號</strong>後按「從雲端回復」。這是手動備份／回復，不是自動同步；回復前請先下載本機 JSON，避免覆蓋另一台尚未備份的交易。</div>
@@ -2973,11 +2973,11 @@ createApp({
 
 
         <!-- v5.4: 互動式 K線／技術判讀 -->
-        <div v-if="showTechnicalAnalysisModal" class="fixed inset-0 z-[110] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 md:p-6" @click.self="closeTechnicalAnalysis">
-            <div class="bg-white rounded-[2rem] w-full max-w-6xl shadow-2xl overflow-hidden flex flex-col" style="max-height:calc(100vh - 32px)">
+        <div v-stock-modal="'K 棒技術判讀'" v-if="showTechnicalAnalysisModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 z-[110] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 md:p-6" @click.self="closeTechnicalAnalysis">
+            <div class="stock-ui-panel bg-white rounded-[2rem] w-full max-w-6xl shadow-2xl overflow-hidden flex flex-col" style="max-height:calc(100vh - 32px)">
                 <div class="px-5 md:px-7 py-5 border-b border-slate-200 bg-gradient-to-r from-indigo-950 via-slate-900 to-slate-800 text-white flex items-start justify-between gap-4 shrink-0">
                     <div><div class="text-xl md:text-2xl font-black flex items-center gap-3"><i class="fa-solid fa-chart-column text-indigo-300"></i>K棒技術判讀</div><div class="text-xs md:text-sm font-bold text-slate-300 mt-1">K棒型態 × 均線位置 × 量價關係 × 趨勢 × 支撐壓力</div></div>
-                    <button @click="closeTechnicalAnalysis" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                    <button data-ui-dismiss="true" @click="closeTechnicalAnalysis" class="stock-ui-close w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div class="overflow-y-auto p-5 md:p-7 space-y-5">
                     <div class="card !p-4 md:!p-5">
@@ -6067,4 +6067,6 @@ formatPrice2(val) { const num = Number(val); if (!Number.isFinite(num)) return '
         formatPercentValue(value) { const n = Number(value); if (!Number.isFinite(n)) return "-"; return (n * 100).toFixed(2) + "%"; },
         formatSignedAmountK(val) { const n = Number(val || 0); const sign = n > 0 ? "+" : (n < 0 ? "-" : ""); return sign + this.formatCurrency(Math.abs(n)) + " 千元"; }
     }
-}).mount('#app');
+}).directive('stock-picker', window.StockUI.picker)
+  .directive('stock-modal', window.StockUI.modal)
+  .mount('#app');

@@ -1,5 +1,5 @@
 /* 台股損益管理 PWA Service Worker */
-const CACHE_VERSION = 'stock-tracker-pwa-v48-20261031-drive-api-no-cache';
+const CACHE_VERSION = 'stock-tracker-pwa-ui-rev2-20261227';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -8,6 +8,11 @@ const APP_SHELL = [
   './index.html',
   './manifest.json',
   './styles/dialog.css',
+  './styles/ui-rev2.css',
+  './services/uiService.js',
+  './styles/ui-rev2.css?v=20261227-ui-rev2',
+  './services/uiService.js?v=20261227-ui-rev2',
+  './app.js?v=20261227-ui-rev2',
   './styles/tool-order.css',
   './styles/workspaces.css',
   './services/dialogService.js',
