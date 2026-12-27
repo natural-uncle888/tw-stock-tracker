@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <title>台股損益管理</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
@@ -861,6 +861,7 @@
     </style>
 <link rel="stylesheet" href="./styles/tool-order.css?v=20261027-desktop-tool-fix" />
 <link rel="stylesheet" href="./styles/workspaces.css?v=20261027-desktop-tool-fix" />
+<link rel="stylesheet" href="./styles/ui-rev2.css?v=20261227-ui-rev2" />
 </head>
 <body>
 
@@ -885,7 +886,8 @@
 <script src="./services/auditService.js?v=20260922-v53-technical"></script>
 <script src="./services/dialogService.js?v=20261027-cloud-history"></script>
 <script src="./services/backupService.js?v=20261031-cloud-upload-verify"></script>
-<script src="./app.js?v=20261027-desktop-tool-fix"></script>
+<script src="./services/uiService.js?v=20261227-ui-rev2"></script>
+<script src="./app.js?v=20261227-ui-rev2"></script>
 
 <script>
   // PWA 離線 App：首次開啟需連線載入資源，之後可離線打開並讀取本機資料。
@@ -897,7 +899,7 @@
         swReloaded = true;
         window.location.reload();
       });
-      navigator.serviceWorker.register('./service-worker.js?v=20261031-cloud-upload-verify')
+      navigator.serviceWorker.register('./service-worker.js?v=20261227-ui-rev2')
         .catch((err) => console.warn('Service worker registration failed:', err));
     });
   }
