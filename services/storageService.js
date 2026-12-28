@@ -17,7 +17,7 @@
     minFee: 20,
   });
 
-  const KEYS = Object.freeze({
+  const BASE_KEYS = Object.freeze({
     schemaVersion: 'tw_stock_schema_version_v1',
     transactions: 'tw_stock_tx_v6',
     cashBook: 'tw_stock_cashbook_v1',
@@ -65,6 +65,9 @@
     stockRiskLastUpdate: 'tw_stock_risk_last_update_v1',
     stockRiskError: 'tw_stock_risk_error_v1',
   });
+
+  // All existing data keys are unchanged in legacy mode; cloud caches are scoped by the verified Google account ID.
+  const KEYS = Object.freeze(Object.fromEntries(Object.entries(BASE_KEYS).map(([name,key]) => [name, window.StockNeon ? window.StockNeon.storageKey(key) : key])));
 
   const BACKUP_FIELDS = Object.freeze({
     transactions: 'tx',

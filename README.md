@@ -260,3 +260,11 @@ window.STOCK_TRACKER_GOOGLE_CLIENT_ID = 'xxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxxxx
 4. 測試資金流、除權息、增資、費率、族群資料庫、系統設定、Google Drive 備份歷史、K 棒工具與確認／取消彈窗。
 5. 先下載本機 JSON 備份，再用原網址部署；正常開啟並重新整理，確認舊 PWA 已更新。資料安全及本機還原的風險屬另外規劃，不在本次 UI 更新中。
 6. 已執行原始碼完整 Vue 編譯、JS 語法及模擬控制項資料綁定測試。因本次環境缺少可執行 Chromium 且外部 CDN 無法連線，尚未完成實際瀏覽器畫面、iOS/Android 實機及 Google OAuth/Drive 的正式驗收。
+
+## 2026-12-27｜Neon Rev3 Google 登入與跨裝置雲端帳本
+
+在 UI Rev2 基礎上加入 Neon PostgreSQL 正式雲端資料來源。Google 帳號獨立，舊本機資料保留；首次移轉需要使用者明確確認。全數保留原有計算與 Schema v7 帳本欄位，使用 12 個 JSONB 資料分區、版本號與交易事務防止跨裝置靜默覆蓋。支援 90 秒前景更新、變更後自動同步、離線保留、衝突處理、30 個舊版本歷史下載。
+
+**部署必須設定** Netlify `DATABASE_URL`、`GOOGLE_CLIENT_ID`，並於 Neon SQL Editor 執行 `database/neon-schema.sql`。請依 `NEON-部署與驗收.md` 完成首次移轉與雙裝置驗收。
+
+本機原始帳本及 Google Drive 備份仍保持獨立。公共行情與裝置介面偏好保留本機快取。雲端帳號資料快取有帳號隔離但未加密；不是自動逐筆合併。私人 API 一律 POST、no-store 並由後端驗證 Google 工作階段與 owner。

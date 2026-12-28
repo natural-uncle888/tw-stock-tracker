@@ -1,0 +1,74 @@
+/* Neon Rev3 — visual continuity with UI Rev2. */
+.neon-status-strip{
+ display:flex;align-items:center;gap:12px;margin:0 0 15px;padding:11px 14px;
+ border:1px solid #dbe7f4;border-radius:18px;background:#fff;box-shadow:0 8px 25px -22px #1f4b83;
+ color:#355274;min-width:0
+}
+.neon-status-mark,.neon-icon{display:grid;place-items:center;flex:0 0 auto;width:39px;height:39px;border-radius:13px;background:#eaf3ff;color:#2563eb;font-size:18px}
+.neon-status-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.neon-status-copy strong{font-size:13px;color:#213953;font-weight:900}
+.neon-status-copy span{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.neon-status-action,.neon-primary,.neon-secondary,.neon-danger,.neon-link-btn{
+ border:1px solid transparent;border-radius:12px;font-family:inherit;font-weight:800;font-size:13px;min-height:43px;
+ padding:9px 13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.4;cursor:pointer;text-align:center
+}
+.neon-status-action,.neon-primary{background:linear-gradient(140deg,#3676e8,#2459ba);color:white;box-shadow:0 8px 20px -14px #255cd2}
+.neon-secondary{border-color:#d9e4f2;background:#f7faff;color:#33577e}
+.neon-danger{background:#fff1f2;border-color:#fecdd3;color:#be123c}
+.neon-link-btn{background:transparent;color:#245eaa;border-color:transparent;font-size:12px;padding:8px 5px;min-height:40px;text-decoration:none}
+.neon-status-action:hover,.neon-primary:hover{filter:brightness(.96)}
+.neon-secondary:hover,.neon-link-btn:hover{background:#ebf3ff}
+.neon-danger:hover{background:#ffe4e6}
+.neon-status-action:disabled,.neon-primary:disabled,.neon-secondary:disabled,.neon-danger:disabled,.neon-link-btn:disabled{opacity:.5;cursor:not-allowed}
+.neon-tone-synced{border-color:#bde6d2!important;background:#f2fbf7!important;color:#167254!important}
+.neon-tone-synced .neon-status-mark{background:#d8f3e5;color:#12815a}
+.neon-tone-pending,.neon-tone-saving,.neon-tone-checking{border-color:#bfd7fb!important;background:#f0f6ff!important;color:#245ca2!important}
+.neon-tone-conflict,.neon-tone-error{border-color:#fed7aa!important;background:#fff7ed!important;color:#9a3412!important}
+.neon-tone-conflict .neon-status-mark,.neon-tone-error .neon-status-mark{background:#ffedd5;color:#c2410c}
+.neon-tone-offline,.neon-tone-unconfigured{border-color:#dce4ef!important;background:#f5f7fb!important;color:#536781!important}
+.neon-login-card{display:flex;flex-direction:column;gap:12px}
+.neon-login-heading,.neon-panel-title{display:flex;align-items:center;gap:12px;text-align:left}
+.neon-login-heading strong{display:block;color:#1e3b62;font-size:16px;font-weight:900}
+.neon-login-heading small{display:block;color:#71839a;font-size:12px;font-weight:650;margin-top:3px}
+.neon-login-message{min-width:0;margin:0;padding:13px;border:1px solid #e1e9f5;border-radius:14px;background:#f6f9fe;color:#476383;font-weight:650;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.neon-google-target{display:flex;justify-content:center;min-height:44px;max-width:100%;overflow:hidden;padding:2px 0}
+.neon-panel{padding:0!important;max-width:640px}
+.neon-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 23px;border-bottom:1px solid #e4ebf5;background:linear-gradient(120deg,#f6faff,#fff)}
+.neon-panel-title{min-width:0}
+.neon-panel-title h2{font-size:20px;font-weight:900;color:#163451;margin:0}
+.neon-panel-title p{font-size:12px;color:#71839a;font-weight:650;margin:4px 0 0}
+.neon-panel-body{display:flex;flex-direction:column;gap:15px;padding:20px 23px}
+.neon-message{display:flex;align-items:flex-start;gap:9px;padding:13px 15px;border-radius:14px;border:1px solid #dbe6f3;background:#f5f8fd;font-size:13px;color:#476383;line-height:1.65;font-weight:700;overflow-wrap:anywhere}
+.neon-message i{margin-top:4px;flex-shrink:0}
+.neon-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.neon-metrics>div{padding:13px;background:#fff;border:1px solid #e0e8f3;border-radius:15px;min-width:0}
+.neon-metrics>div:first-child{grid-column:1/-1}
+.neon-metrics small{display:block;font-size:11px;color:#778ba5;font-weight:800;margin:0 0 5px}
+.neon-metrics strong{display:block;color:#243f60;font-size:14px;font-weight:850;overflow-wrap:anywhere}
+.neon-email{user-select:text;-webkit-user-select:text}
+.neon-info-block,.neon-conflict{padding:15px;background:#f8faff;border:1px solid #dce6f3;border-radius:16px;display:flex;flex-direction:column;gap:10px}
+.neon-info-block h3,.neon-conflict h3{color:#254665;font-size:15px;font-weight:900;margin:0}
+.neon-info-block p,.neon-conflict p{font-size:13px;line-height:1.7;color:#59718c;font-weight:600;margin:0;overflow-wrap:anywhere}
+.neon-conflict{background:#fff7ed;border-color:#fed7aa}
+.neon-conflict h3,.neon-conflict p{color:#9a3412}
+.neon-actions{display:flex;flex-wrap:wrap;gap:9px}
+.neon-actions>*{flex:1;min-width:0}
+.neon-wide{width:100%}
+.neon-history{display:flex;flex-direction:column;gap:6px;max-height:270px;overflow:auto}
+.neon-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;padding:10px;border:1px solid #e3ebf5;border-radius:12px}
+.neon-history-row span{min-width:0;display:flex;flex-direction:column;gap:4px}
+.neon-history-row strong{font-size:13px;color:#284a71}
+.neon-history-row small{font-size:11px;color:#6f829b}
+.neon-history-row button{font-size:12px;flex:0 0 auto;min-height:40px}
+.neon-empty{text-align:center;font-size:13px;color:#7a8aa0;padding:10px}
+@media(max-width:767px){
+ .neon-status-strip{gap:9px;padding:9px 10px;border-radius:15px;margin-bottom:10px}
+ .neon-status-copy strong{font-size:12px}.neon-status-copy span{font-size:11px}
+ .neon-status-mark{width:33px;height:33px;border-radius:10px;font-size:15px}
+ .neon-status-action{padding:8px 10px;font-size:12px;min-height:44px;white-space:nowrap}
+ .neon-panel-head{padding:17px 15px 13px}.neon-panel-body{padding:15px;gap:12px}
+ .neon-panel-title h2{font-size:18px}.neon-panel-title p{font-size:11px}
+ .neon-actions>*{min-height:47px}
+ .neon-google-target{padding:2px 0}
+}
+@media(max-width:360px){.neon-status-copy span{max-width:160px}.neon-actions{flex-direction:column}.neon-actions>*{width:100%}}

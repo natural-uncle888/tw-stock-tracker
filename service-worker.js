@@ -1,5 +1,5 @@
 /* 台股損益管理 PWA Service Worker */
-const CACHE_VERSION = 'stock-tracker-pwa-ui-rev2-20261227';
+const CACHE_VERSION = 'stock-tracker-pwa-neon-rev3-20261227';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -9,10 +9,13 @@ const APP_SHELL = [
   './manifest.json',
   './styles/dialog.css',
   './styles/ui-rev2.css',
+  './styles/neon-rev3.css?v=20261227-neon-rev3',
+  './services/neonSyncService.js?v=20261227-neon-rev3',
+  './services/storageService.js?v=20261227-neon-rev3',
+  './app.js?v=20261227-neon-rev3',
   './services/uiService.js',
   './styles/ui-rev2.css?v=20261227-ui-rev2',
   './services/uiService.js?v=20261227-ui-rev2',
-  './app.js?v=20261227-ui-rev2',
   './styles/tool-order.css',
   './styles/workspaces.css',
   './services/dialogService.js',
@@ -89,6 +92,12 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Private Neon account data must NEVER enter Service Worker Cache Storage.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/.netlify/functions/stock-cloud')) {
+    event.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
+  }
 
   // Google Drive / Google Identity API 是即時資料來源，絕不可套用
   // cacheFirst。否則上傳後的 alt=media GET 可能讀到舊快取，讓備份驗證

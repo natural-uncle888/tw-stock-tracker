@@ -862,6 +862,7 @@
 <link rel="stylesheet" href="./styles/tool-order.css?v=20261027-desktop-tool-fix" />
 <link rel="stylesheet" href="./styles/workspaces.css?v=20261027-desktop-tool-fix" />
 <link rel="stylesheet" href="./styles/ui-rev2.css?v=20261227-ui-rev2" />
+<link rel="stylesheet" href="./styles/neon-rev3.css?v=20261227-neon-rev3" />
 </head>
 <body>
 
@@ -872,7 +873,8 @@
   // 設定後，分享此網站給其他人時，對方可用自己的 Google 帳號備份到自己的 Drive AppDataFolder。
   window.STOCK_TRACKER_GOOGLE_CLIENT_ID = '894514639805-g3073pmjvadbasfp1g25r24rjhl9iacb.apps.googleusercontent.com';
 </script>
-<script src="./services/storageService.js?v=20260922-v53-technical"></script>
+<script src="./services/neonSyncService.js?v=20261227-neon-rev3"></script>
+<script src="./services/storageService.js?v=20261227-neon-rev3"></script>
 <script src="./services/saveStatusService.js?v=20260922-v53-technical"></script>
 <script src="./services/stockCategoryService.js?v=20260922-v53-technical"></script>
 <script src="./services/tradeService.js?v=20260922-v53-technical"></script>
@@ -887,7 +889,7 @@
 <script src="./services/dialogService.js?v=20261027-cloud-history"></script>
 <script src="./services/backupService.js?v=20261031-cloud-upload-verify"></script>
 <script src="./services/uiService.js?v=20261227-ui-rev2"></script>
-<script src="./app.js?v=20261227-ui-rev2"></script>
+<script src="./app.js?v=20261227-neon-rev3"></script>
 
 <script>
   // PWA 離線 App：首次開啟需連線載入資源，之後可離線打開並讀取本機資料。
@@ -899,7 +901,7 @@
         swReloaded = true;
         window.location.reload();
       });
-      navigator.serviceWorker.register('./service-worker.js?v=20261227-ui-rev2')
+      navigator.serviceWorker.register('./service-worker.js?v=20261227-neon-rev3')
         .catch((err) => console.warn('Service worker registration failed:', err));
     });
   }

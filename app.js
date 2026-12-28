@@ -1,3 +1,12 @@
+if (!window.StockNeon) {
+    const mount = document.getElementById('app');
+    if (mount) {
+        mount.removeAttribute('v-cloak');
+        mount.textContent = '台股帳本正在更新。請連線並重新整理網頁後，再登入帳本。';
+        mount.style.cssText = 'padding:32px;text-align:center;font-weight:700;color:#264b77;';
+    }
+    throw new Error('Stock Neon service was not loaded; reload the latest site version.');
+}
 const { createApp } = Vue;
 
 window.TW_STOCK_NAME_OVERRIDES = Object.freeze({
@@ -38,13 +47,22 @@ createApp({
                 <div class="w-20 h-20 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl mx-auto flex items-center justify-center text-white text-3xl shadow-lg shadow-blue-500/30 mb-4">
                     <i class="fa-solid fa-chart-simple"></i>
                 </div>
-                <h1 class="text-2xl font-black text-slate-800 tracking-tight">{{ authMode === 'login' ? '歡迎回來' : '初次設定' }}</h1>
+                <h1 class="text-2xl font-black text-slate-800 tracking-tight">{{ neonState.showLocalLogin && neonState.mode === 'local' ? (authMode === 'login' ? '舊本機帳本登入' : '本機帳本初次設定') : '登入台股帳本' }}</h1>
                 <p class="text-slate-500 font-bold text-sm mt-2">
-                    {{ authMode === 'login' ? '請輸入密碼解鎖您的資產' : '請設定您的帳號密碼以保護資料' }}
+                    {{ neonState.showLocalLogin && neonState.mode === 'local' ? (authMode === 'login' ? '請輸入原本的本機密碼' : '建立此裝置的帳本保護') : '使用 Google 登入，同一帳號跨裝置同步' }}
                 </p>
             </div>
 
-            <div class="space-y-5">
+            <div v-if="!neonState.showLocalLogin || neonState.mode==='cloud'" class="neon-login-card">
+                <div class="neon-login-heading"><span class="neon-icon"><i class="fa-solid fa-cloud"></i></span><div><strong>Neon 雲端帳本</strong><small>每個 Google 帳號獨立保存資料</small></div></div>
+                <p class="neon-login-message" role="status">{{neonState.message}}</p>
+                <div ref="neonGoogleLogin" class="neon-google-target"></div>
+                <button v-if="neonState.status==='error' || neonState.status==='unconfigured'" type="button" class="neon-link-btn" @click="neonRetryLogin()">重新檢查登入服務</button>
+                <button v-if="neonState.mode==='cloud'" type="button" class="neon-link-btn" :disabled="neonState.busy" @click="neonLogout(true)">返回舊本機帳本</button>
+                <button v-else type="button" class="neon-link-btn" @click="neonOpenLegacyLogin()">已有本機帳本？登入／移轉舊資料</button>
+            </div>
+            <div v-if="neonState.mode==='local' && neonState.showLocalLogin" class="space-y-5">
+                <button type="button" class="neon-link-btn" @click="neonState.showLocalLogin=false;neonRetryLogin()">返回 Google 登入</button>
                 <div class="input-group">
                     <label class="text-xs font-bold text-slate-500 mb-2 ml-1">帳號</label>
                     <div class="relative flex items-center">
@@ -88,6 +106,14 @@ createApp({
     </div>
 
     <div v-if="isLoggedIn" class="app-shell max-w-7xl mx-auto p-4 md:p-8 pb-32" @click="closeContextMenu" @contextmenu.prevent>
+        <section class="neon-status-strip" :class="'neon-tone-'+neonState.status" aria-label="Neon 雲端同步狀態">
+            <span class="neon-status-mark"><i :class="neonState.mode==='cloud' ? (neonState.status==='conflict'?'fa-solid fa-triangle-exclamation':'fa-solid fa-cloud') : 'fa-solid fa-hard-drive'"></i></span>
+            <div class="neon-status-copy"><strong>{{neonState.mode==='cloud' ? 'Neon 雲端帳本' : '本機帳本模式'}}</strong>
+                <span>{{neonState.mode==='cloud' && neonState.account ? neonState.account.email+' · '+neonState.message : '連接 Google 帳號即可使用跨裝置同步'}}</span>
+            </div>
+            <button type="button" class="neon-status-action" @click="openNeonModal()">{{neonState.mode==='cloud' ? (neonState.conflict?'處理衝突':'同步管理') : '連接 Neon'}}</button>
+        </section>
+
 
 
         <div class="floating-price-update floating-position-target"
@@ -204,6 +230,28 @@ createApp({
                     <button v-for="tool in orderedSystemTools" :key="tool.id" type="button" class="workspace-card workspace-card--compact" @click="showSystemTools=false;launchIndependentTool(tool.id)"><span class="workspace-card-icon" :style="{background:tool.bg,color:tool.color}"><i :class="tool.icon"></i></span><span class="workspace-card-copy"><strong>{{tool.label}}</strong><small>{{tool.desc}}</small></span><i class="fa-solid fa-arrow-up-right-from-square workspace-card-arrow"></i></button>
                 </div>
                 <button type="button" class="workspace-system-sort" @click="showSystemTools=false;openToolOrderModal('system')"><i class="fa-solid fa-arrow-down-up-across-line mr-2"></i>自訂系統工具排列</button>
+            </section>
+        </div>
+
+        <div v-stock-modal="'Neon 雲端帳本'" v-if="showNeonModal" class="stock-ui-modal stock-ui-sheet fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center p-4" @click.self="!neonState.busy && (showNeonModal=false)">
+            <section class="stock-ui-panel neon-panel bg-white w-full max-w-2xl" role="dialog" aria-modal="true" aria-label="Neon 雲端帳本">
+                <header class="neon-panel-head"><div class="neon-panel-title"><span class="neon-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span><div><h2>Neon 雲端帳本</h2><p>{{neonState.mode==='cloud'?'Google 帳號獨立、安全版本同步':'將已解鎖的本機帳本連接到 Neon'}}</p></div></div><button type="button" data-ui-dismiss="true" class="stock-ui-close" :disabled="neonState.busy" @click="showNeonModal=false" aria-label="關閉">×</button></header>
+                <div class="neon-panel-body">
+                    <div class="neon-message" :class="'neon-tone-'+neonState.status" role="status"><i :class="neonState.conflict?'fa-solid fa-triangle-exclamation':'fa-solid fa-circle-info'"></i><span>{{neonState.message}}</span></div>
+                    <template v-if="neonState.mode==='local'">
+                        <div class="neon-info-block"><h3>啟用 Google 帳號同步</h3><p>第一次登入空白的雲端帳本時，可選擇匯入目前本機帳本。若雲端已有資料，會保留原本雲端版本；本機舊資料也不會刪除。</p><div ref="neonGoogleModal" class="neon-google-target"></div><button class="neon-link-btn" type="button" @click="neonRetryLogin()">重新載入登入</button></div>
+                        <button class="neon-secondary neon-wide" type="button" @click="neonDownloadLocal()"><i class="fa-solid fa-download"></i> 下載目前本機 JSON</button>
+                        <button v-if="neonState.hasRecovery" class="neon-secondary neon-wide" type="button" @click="neonDownloadRecovery()">下載本機還原前救援</button>
+                    </template>
+                    <template v-else>
+                        <div class="neon-metrics"><div><small>Google 帳號</small><strong class="neon-email">{{neonState.account?.email || '尚未確認'}}</strong></div><div><small>Neon 版本</small><strong>{{neonState.revision ? 'v'+neonState.revision : '空白帳本'}}</strong></div><div><small>最近雲端更新</small><strong>{{neonState.updatedAt ? formatCompactDateTime(neonState.updatedAt) : '尚未儲存'}}</strong></div></div>
+                        <div v-if="neonState.conflict" class="neon-conflict"><h3><i class="fa-solid fa-triangle-exclamation"></i> 資料版本衝突</h3><p>已停止自動同步，兩邊資料都保留。建議先下載本機 JSON，再選擇載入雲端或明確更新雲端。</p><div class="neon-actions"><button type="button" class="neon-secondary" :disabled="neonState.busy" @click="neonResolveCloud()">建立救援並載入雲端</button><button type="button" class="neon-danger" :disabled="neonState.busy" @click="neonResolveLocal()">以此裝置更新雲端</button></div></div>
+                        <div class="neon-actions"><button class="neon-primary" type="button" :disabled="neonState.busy || neonState.conflict" @click="neonSyncNow()"><i class="fa-solid fa-rotate" :class="neonState.busy?'fa-spin':''"></i> 立即同步</button><button class="neon-secondary" type="button" @click="neonDownloadLocal()"><i class="fa-solid fa-download"></i> 本機 JSON</button></div>
+                        <div class="neon-info-block"><h3>版本救援</h3><p>Neon 保留最近 30 個被取代的版本。可下載指定版本，再使用原有備份還原功能。現有 Google Drive 備份仍獨立保留。</p><div class="neon-actions"><button type="button" class="neon-secondary" :disabled="neonState.busy" @click="neonLoadHistory()">查看 Neon 歷史版本</button><button type="button" v-if="neonState.hasRecovery" class="neon-secondary" @click="neonDownloadRecovery()">下載本機救援</button></div><div v-if="neonState.historyLoaded" class="neon-history"><div v-if="!neonState.history.length" class="neon-empty">目前尚無歷史版本</div><div v-for="version in neonState.history" :key="version.revision" class="neon-history-row"><span><strong>版本 {{version.revision}}</strong><small>{{formatCompactDateTime(version.updatedAt)}}</small></span><button type="button" class="neon-secondary" :disabled="neonState.busy" @click="neonDownloadVersion(version.revision)">下載 JSON</button></div></div></div>
+                        <div class="neon-info-block neon-device-note"><p>網頁開啟且可連線時，修改資料後自動同步；其他裝置約每 90 秒檢查新版本，亦可立即同步。即時行情與操作偏好仍為各裝置快取。</p></div>
+                        <div class="neon-actions"><button type="button" class="neon-secondary" :disabled="neonState.busy" @click="neonLogout(true)">返回舊本機帳本</button><button type="button" class="neon-danger" :disabled="neonState.busy" @click="neonLogout(false)">登出 Google 帳本</button></div>
+                    </template>
+                </div>
             </section>
         </div>
 
@@ -3123,9 +3171,9 @@ createApp({
             showToolOrderModal: false,
             showSystemTools: false,
             toolOrderArea: 'research',
-            activeArea: (() => { try { return localStorage.getItem('tw_stock_workspace_v1') === 'research' ? 'research' : 'portfolio'; } catch (_) { return 'portfolio'; } })(),
+            activeArea: (() => { try { return localStorage.getItem(window.StockNeon.storageKey('tw_stock_workspace_v1')) === 'research' ? 'research' : 'portfolio'; } catch (_) { return 'portfolio'; } })(),
             toolDragId: null,
-            independentToolOrder: (() => { try { const v=JSON.parse(localStorage.getItem('tw_stock_independent_tool_order_v1') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })(),
+            independentToolOrder: (() => { try { const v=JSON.parse(localStorage.getItem(window.StockNeon.storageKey('tw_stock_independent_tool_order_v1')) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })(),
             showCommodityModal: false,
             showTechnicalAnalysisModal: false,
             technicalForm: { code: '', name: '' },
@@ -3137,15 +3185,15 @@ createApp({
             floatingDragState: null,
             floatingPositions: (() => {
                 try {
-                    const parsed = JSON.parse(localStorage.getItem('tw_stock_floating_control_positions_v2') || '{}') || {};
+                    const parsed = JSON.parse(localStorage.getItem(window.StockNeon.storageKey('tw_stock_floating_control_positions_v2')) || '{}') || {};
                     return {
                         price: parsed.price && Number.isFinite(Number(parsed.price.x)) && Number.isFinite(Number(parsed.price.y)) ? { x: Number(parsed.price.x), y: Number(parsed.price.y) } : null
                     };
                 } catch (_) { return { price: null }; }
             })(),
             showYahooIndexPanel: false,
-            holdingsViewMode: localStorage.getItem('tw_stock_holdings_view_mode') || 'detailed',
-            holdingCardOrder: (() => { try { return JSON.parse(localStorage.getItem('tw_stock_holding_card_order_v1') || '{}') || {}; } catch (_) { return {}; } })(),
+            holdingsViewMode: localStorage.getItem(window.StockNeon.storageKey('tw_stock_holdings_view_mode')) || 'detailed',
+            holdingCardOrder: (() => { try { return JSON.parse(localStorage.getItem(window.StockNeon.storageKey('tw_stock_holding_card_order_v1')) || '{}') || {}; } catch (_) { return {}; } })(),
             draggingHoldingCode: '',
             dragOverHoldingCode: '',
             institutionalOiData: persisted.institutionalOiData || {},
@@ -3233,6 +3281,8 @@ createApp({
             allStocksSearch: '',
             stockDetailsReturnTab: 'inventory',
             showRealizedDetail: false, realizedDetailCode: '',
+            neonState: window.StockNeon.initialState(),
+            showNeonModal: false,
             saveStatus: window.StockSaveStatus.initialState()
         }
     },
@@ -3320,6 +3370,7 @@ const savedCash = localStorage.getItem(window.StockStorage.KEYS.cashBook) || '';
         const savedAuth = localStorage.getItem(window.StockStorage.KEYS.auth); const savedUser = localStorage.getItem(window.StockStorage.KEYS.savedUsername);
         if (savedUser) { this.authInput.username = savedUser; this.rememberUser = true; }
         if (savedAuth) { this.securityConfig = JSON.parse(savedAuth); if (this.securityConfig.enabled) { this.authMode = 'login'; this.isLoggedIn = false; } else { this.isLoggedIn = true; } } else { this.authMode = 'setup'; this.isLoggedIn = false; }
+        if (window.StockNeon.shouldGate()) this.isLoggedIn = false;
         window.addEventListener('click', this.handleGlobalClick, true); window.addEventListener('resize', this.closeContextMenu); window.addEventListener('scroll', this.closeContextMenu, true); window.addEventListener('scroll', this.updateInventoryStickySummaryDocked, { passive: true });
         this.updateInventoryStickySummaryDocked();
         this.setDateFilter('thisMonth');
@@ -3328,12 +3379,14 @@ const savedCash = localStorage.getItem(window.StockStorage.KEYS.cashBook) || '';
                 this.saveStatus.ready = true;
                 window.StockSaveStatus.markSaved(this, '資料');
             }
+            window.StockNeon.start(this);
         });
     },
-    beforeUnmount() { window.StockSaveStatus.clearTimer(this); this.stopFloatingControlDrag(); window.removeEventListener('click', this.handleGlobalClick, true); window.removeEventListener('resize', this.closeContextMenu); window.removeEventListener('scroll', this.closeContextMenu, true); window.removeEventListener('scroll', this.updateInventoryStickySummaryDocked); },
+    beforeUnmount() { window.StockNeon.stop(); window.StockSaveStatus.clearTimer(this); this.stopFloatingControlDrag(); window.removeEventListener('click', this.handleGlobalClick, true); window.removeEventListener('resize', this.closeContextMenu); window.removeEventListener('scroll', this.closeContextMenu, true); window.removeEventListener('scroll', this.updateInventoryStickySummaryDocked); },
     computed: {
         independentToolDefinitions() {
             return [
+                { id:'neon',label:'Neon 雲端帳本',desc:'Google 登入、同步與版本救援',icon:'fa-solid fa-cloud',bg:'#e0f2fe',color:'#0369a1' },
                 { id:'security',label:'安全性設定',desc:'登入與安全相關設定',icon:'fa-solid fa-shield-halved',bg:'#eff6ff',color:'#2563eb' },
                 { id:'fee',label:'費率設定',desc:'手續費與證交稅',icon:'fa-solid fa-percent',bg:'#f0fdf4',color:'#16a34a' },
                 { id:'backup',label:'備份',desc:'備份與還原',icon:'fa-solid fa-file-arrow-down',bg:'#eef2ff',color:'#4f46e5' },
@@ -3352,7 +3405,7 @@ const savedCash = localStorage.getItem(window.StockStorage.KEYS.cashBook) || '';
         },
         orderedPortfolioTools() { return this.orderedIndependentTools.filter(t => ['dividend'].includes(t.id)); },
         orderedResearchTools() { return this.orderedIndependentTools.filter(t => ['technical','commodity','categorydb','categorymgr'].includes(t.id)); },
-        orderedSystemTools() { return this.orderedIndependentTools.filter(t => ['security','fee','backup','help'].includes(t.id)); },
+        orderedSystemTools() { return this.orderedIndependentTools.filter(t => ['neon','security','fee','backup','help'].includes(t.id)); },
         orderedCurrentAreaTools() { return this.activeArea === 'portfolio' ? this.orderedPortfolioTools : this.orderedResearchTools; },
         orderedEditableTools() { return this.toolOrderArea === 'portfolio' ? this.orderedPortfolioTools : this.toolOrderArea === 'research' ? this.orderedResearchTools : this.orderedSystemTools; },
         hotCategoryDbCount() { const db = window.StockCategoryService && window.StockCategoryService.HOT_STOCK_CATEGORY_DATABASE_2026; return db && db.stocks ? Object.keys(db.stocks).length : 0; },
@@ -4412,6 +4465,17 @@ const savedCash = localStorage.getItem(window.StockStorage.KEYS.cashBook) || '';
         showStockDetails() { this.$nextTick(() => this.updateInventoryStickySummaryDocked()); }
     },
     methods: {
+        openNeonModal() { return window.StockNeon.open(this); },
+        neonOpenLegacyLogin() { window.StockNeon.openLegacyLogin(this); },
+        neonRetryLogin() { this.$nextTick(()=>window.StockNeon.retryLogin(this,this.showNeonModal ? this.$refs.neonGoogleModal : this.$refs.neonGoogleLogin)); },
+        neonSyncNow() { return window.StockNeon.syncNow(this,{force:true}); },
+        neonResolveCloud() { return window.StockNeon.resolveCloud(); },
+        neonResolveLocal() { return window.StockNeon.resolveLocal(); },
+        neonLogout(toLegacy=false) { return window.StockNeon.logout(this,{toLegacy}); },
+        neonDownloadLocal() { window.StockNeon.downloadLocal(); },
+        neonDownloadRecovery() { window.StockNeon.downloadRecovery(); },
+        neonLoadHistory() { return window.StockNeon.loadHistory(); },
+        neonDownloadVersion(revision) { return window.StockNeon.downloadVersion(revision); },
         switchWorkspace(area, tab = null) {
             if (!['portfolio','research'].includes(area)) return;
             this.activeArea = area;
@@ -4422,7 +4486,7 @@ const savedCash = localStorage.getItem(window.StockStorage.KEYS.cashBook) || '';
             this.showMobileMoreTools = false;
             this.showSystemTools = false;
             this.showToolOrderModal = false;
-            try { localStorage.setItem('tw_stock_workspace_v1', area); } catch (_) {}
+            try { localStorage.setItem(window.StockNeon.storageKey('tw_stock_workspace_v1'), area); } catch (_) {}
             this.$nextTick(() => this.updateInventoryStickySummaryDocked());
             window.scrollTo({ top: 0, behavior: 'auto' });
         },
@@ -4438,12 +4502,12 @@ const savedCash = localStorage.getItem(window.StockStorage.KEYS.cashBook) || '';
             this.showToolOrderModal = true;
         },
         launchIndependentTool(id) {
-            const actions={ security:()=>{this.showSecurityModal=true;},fee:()=>{this.showSettings=true;},backup:()=>this.exportData(),categorydb:()=>this.openCategoryDbModal(),categorymgr:()=>this.openCategoryManagerModal(),technical:()=>this.openTechnicalAnalysis(),commodity:()=>this.openCommodityModal(),dividend:()=>this.openDividendManagerModal(),help:()=>{this.showHelpModal=true;} };
+            const actions={ neon:()=>this.openNeonModal(),security:()=>{if(this.neonState.mode==='cloud')this.openNeonModal();else this.showSecurityModal=true;},fee:()=>{this.showSettings=true;},backup:()=>this.exportData(),categorydb:()=>this.openCategoryDbModal(),categorymgr:()=>this.openCategoryManagerModal(),technical:()=>this.openTechnicalAnalysis(),commodity:()=>this.openCommodityModal(),dividend:()=>this.openDividendManagerModal(),help:()=>{this.showHelpModal=true;} };
             if(actions[id]) actions[id]();
         },
         saveIndependentToolOrder(ids) {
             this.independentToolOrder=[...ids];
-            try { localStorage.setItem('tw_stock_independent_tool_order_v1',JSON.stringify(ids)); } catch(e) { console.warn('無法儲存工具順序',e); }
+            try { localStorage.setItem(window.StockNeon.storageKey('tw_stock_independent_tool_order_v1'),JSON.stringify(ids)); } catch(e) { console.warn('無法儲存工具順序',e); }
         },
         saveSectionToolOrder(sectionIds) {
             const whole=this.orderedIndependentTools.map(t=>t.id);
@@ -4533,7 +4597,7 @@ const savedCash = localStorage.getItem(window.StockStorage.KEYS.cashBook) || '';
 
         setHoldingsViewMode(mode) {
             this.holdingsViewMode = mode === 'compact' ? 'compact' : 'detailed';
-            localStorage.setItem('tw_stock_holdings_view_mode', this.holdingsViewMode);
+            localStorage.setItem(window.StockNeon.storageKey('tw_stock_holdings_view_mode'), this.holdingsViewMode);
         },
 
         saveHoldingCardOrder(codes) {
@@ -4541,7 +4605,7 @@ const savedCash = localStorage.getItem(window.StockStorage.KEYS.cashBook) || '';
             const validCodes = new Set((this.holdings || []).map(h => String(h.code)));
             const cleaned = (Array.isArray(codes) ? codes : []).map(code => String(code)).filter((code, idx, arr) => validCodes.has(code) && arr.indexOf(code) === idx);
             this.holdingCardOrder = { ...(this.holdingCardOrder || {}), [pid]: cleaned };
-            try { localStorage.setItem('tw_stock_holding_card_order_v1', JSON.stringify(this.holdingCardOrder)); } catch (_) {}
+            try { localStorage.setItem(window.StockNeon.storageKey('tw_stock_holding_card_order_v1'), JSON.stringify(this.holdingCardOrder)); } catch (_) {}
         },
         applyHoldingCardOrder(list) {
             const arr = Array.isArray(list) ? [...list] : [];
@@ -4609,7 +4673,7 @@ const savedCash = localStorage.getItem(window.StockStorage.KEYS.cashBook) || '';
             const next = { ...(this.holdingCardOrder || {}) };
             delete next[pid];
             this.holdingCardOrder = next;
-            try { localStorage.setItem('tw_stock_holding_card_order_v1', JSON.stringify(next)); } catch (_) {}
+            try { localStorage.setItem(window.StockNeon.storageKey('tw_stock_holding_card_order_v1'), JSON.stringify(next)); } catch (_) {}
         },
 
         scheduleAutoSave(scope) {
@@ -4618,6 +4682,7 @@ const savedCash = localStorage.getItem(window.StockStorage.KEYS.cashBook) || '';
                 window.StockStorage.saveSettings(this.settings);
                 window.StockStorage.saveMarketData(this);
             });
+            window.StockNeon.schedule(this);
         },
         saveMarketData(scope = '行情') {
             return window.StockSaveStatus.runSave(this, scope, () => window.StockStorage.saveMarketData(this));
@@ -4730,11 +4795,11 @@ const savedCash = localStorage.getItem(window.StockStorage.KEYS.cashBook) || '';
             window.removeEventListener('pointercancel', this.stopFloatingControlDrag);
         },
         saveFloatingControlPositions() {
-            try { localStorage.setItem('tw_stock_floating_control_positions_v2', JSON.stringify(this.floatingPositions || {})); } catch (_) {}
+            try { localStorage.setItem(window.StockNeon.storageKey('tw_stock_floating_control_positions_v2'), JSON.stringify(this.floatingPositions || {})); } catch (_) {}
         },
         resetFloatingControlPositions() {
             this.floatingPositions = { price: null };
-            try { localStorage.removeItem('tw_stock_floating_control_positions_v2'); } catch (_) {}
+            try { localStorage.removeItem(window.StockNeon.storageKey('tw_stock_floating_control_positions_v2')); } catch (_) {}
             this.$nextTick(() => this.ensureFloatingControlPositions());
         },
 
@@ -5314,7 +5379,7 @@ ${picked.date} 收盤價：${close}`);
         
         recomputeAllTradesAndValidate() { return window.StockTradeService.recomputeAllTradesAndValidate.call(this); },
         handleAuthAction() { this.authError = ''; if (!this.authInput.username || !this.authInput.password) { this.authError = '請輸入帳號與密碼'; return; } if (this.authMode === 'setup') { if (this.authInput.password !== this.authInput.confirmPassword) { this.authError = '兩次密碼輸入不一致'; return; } this.securityConfig = { enabled: true, username: this.authInput.username, passwordHash: btoa(this.authInput.password) }; localStorage.setItem(window.StockStorage.KEYS.auth, JSON.stringify(this.securityConfig)); this.isLoggedIn = true; localStorage.setItem(window.StockStorage.KEYS.helpAutoOpen, '1'); this.openInfoModal('設定成功', '您的帳號保護已啟用。'); } else { if (this.authInput.username === this.securityConfig.username && btoa(this.authInput.password) === this.securityConfig.passwordHash) { this.isLoggedIn = true; } else { this.authError = '帳號或密碼錯誤'; } } if (this.isLoggedIn) { if (this.rememberUser) { localStorage.setItem(window.StockStorage.KEYS.savedUsername, this.authInput.username); } else { localStorage.removeItem(window.StockStorage.KEYS.savedUsername); } this.authInput.password = ''; this.authInput.confirmPassword = ''; if (!this.rememberUser) this.authInput.username = ''; const shouldAutoOpenHelp = localStorage.getItem(window.StockStorage.KEYS.helpAutoOpen) === '1'; const hasSeenHelp = localStorage.getItem(window.StockStorage.KEYS.helpSeen) === '1'; if (shouldAutoOpenHelp && !hasSeenHelp) { this.showHelpModal = true; localStorage.setItem(window.StockStorage.KEYS.helpSeen, '1'); localStorage.removeItem(window.StockStorage.KEYS.helpAutoOpen); } } },
-        logout() { this.isLoggedIn = false; this.authMode = 'login'; this.showSecurityModal = false; const savedUser = localStorage.getItem(window.StockStorage.KEYS.savedUsername); this.authInput.username = savedUser || ''; this.authInput.password = ''; },
+        logout() { if(this.neonState.mode==='cloud')return this.neonLogout(false); this.isLoggedIn = false; this.authMode = 'login'; this.showSecurityModal = false; const savedUser = localStorage.getItem(window.StockStorage.KEYS.savedUsername); this.authInput.username = savedUser || ''; this.authInput.password = ''; },
         updateSecurityConfig() { localStorage.setItem(window.StockStorage.KEYS.auth, JSON.stringify(this.securityConfig)); },
         handleChangePassword() { if (!this.changePassInput.old || !this.changePassInput.new) { this.openInfoModal('錯誤', '欄位不可為空'); return; } if (btoa(this.changePassInput.old) !== this.securityConfig.passwordHash) { this.openInfoModal('錯誤', '舊密碼不正確'); return; } this.securityConfig.passwordHash = btoa(this.changePassInput.new); localStorage.setItem(window.StockStorage.KEYS.auth, JSON.stringify(this.securityConfig)); this.changePassInput = { old: '', new: '' }; this.showChangePasswordModal = false; this.openInfoModal('成功', '密碼已變更'); },
         triggerClearAuth() { this.confirmTitle = '清除密碼'; this.confirmMessage = '確定要移除帳號保護嗎？這將會刪除您儲存的登入憑證，下次進入時需重新設定。'; this.confirmCallback = () => { localStorage.removeItem(window.StockStorage.KEYS.auth); localStorage.removeItem(window.StockStorage.KEYS.savedUsername); location.reload(); }; this.showConfirmModal = true; },
@@ -5699,11 +5764,30 @@ ${picked.date} 收盤價：${close}`);
         },
         applyKangHePreset() { this.settings.feeRate = 0.1425; this.settings.discount = 1; this.settings.taxRate = 0.3; this.settings.dayTradeTaxRate = 0.15; this.settings.minFee = 20; },
         saveSettings() { const ok = window.StockSaveStatus.runSave(this, '設定', () => window.StockStorage.saveSettings(this.settings)); if (ok) this.showSettings = false; },
-        saveData() { return window.StockSaveStatus.runSave(this, '資料', () => window.StockStorage.saveCoreData(this)); },
+        saveData() { const ok=window.StockSaveStatus.runSave(this, '資料', () => window.StockStorage.saveCoreData(this)); if(ok)window.StockNeon.schedule(this); return ok; },
         exportData() { const dateStr = new Date().toISOString().split('T')[0]; this.exportFileName = `stock_backup_${dateStr}`; this.backupMode = 'local'; this.backupTab = 'download'; this.restoreFileName = ''; this.restoreFileObject = null; this.showExportModal = true; },
         confirmExport() { return window.StockBackupService.confirmExport.call(this); },
         onRestoreBackupFileChange(e) { return window.StockBackupService.onRestoreBackupFileChange.call(this, e); },
-        async confirmRestoreFromBackupFile() { if (!this.restoreFileObject) return; this.restoreBusy = true; try { const file = this.restoreFileObject; const text = await file.text(); let payload; try { payload = JSON.parse(text); } catch (err) { throw new Error('備份檔案不是有效的 JSON 格式。'); } this._applyBackupPayload(payload); this.openInfoModal('還原成功', '已從備份檔案還原資料，將重新整理以套用所有狀態。'); setTimeout(() => window.location.reload(), 600); } catch (e) { this.openInfoModal('還原失敗', `發生未預期錯誤：${e?.message || e}`); } finally { this.restoreBusy = false; } },
+        async confirmRestoreFromBackupFile() {
+            if (!this.restoreFileObject) return;
+            this.restoreBusy=true;
+            let rollback=null;
+            try {
+                const payload=window.StockNeon.validateBackup(JSON.parse(await this.restoreFileObject.text()));
+                const approved=await window.StockDialog.confirm({variant:'warning',title:'確認還原帳本？',description:'還原將取代目前裝置的交易與資金資料。先下載備份，若已啟用 Neon，還原後將依同步版本安全寫入雲端。',details:[{label:'交易紀錄',value:String(payload.tx.length)},{label:'資金紀錄',value:String(payload.cashBook.length)}],confirmText:'確認還原',cancelText:'先不要還原'});
+                if(!approved)return;
+                rollback=window.StockStorage.buildBackupPayload(this);
+                window.StockNeon.saveRecovery();
+                this._applyBackupPayload(payload);
+                window.StockStorage.saveCoreData(this);
+                window.StockNeon.schedule(this);
+                this.openInfoModal('還原成功','已從備份檔案還原資料，將重新整理以套用所有狀態。');
+                setTimeout(()=>window.location.reload(),800);
+            } catch(e) {
+                if(rollback){try{window.StockStorage.applyBackupPayload(rollback,this);}catch(_){}}
+                this.openInfoModal('還原失敗', e?.message || String(e));
+            } finally {this.restoreBusy=false;}
+        },
         _applyBackupPayload(payload) { return window.StockBackupService._applyBackupPayload.call(this, payload); },
         _readCloudMeta() { return window.StockBackupService._readCloudMeta.call(this); },
         _writeCloudMeta(patch) { return window.StockBackupService._writeCloudMeta.call(this, patch); },
